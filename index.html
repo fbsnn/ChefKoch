@@ -1,0 +1,1664 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Kühlschrank-Koch</title>
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.json">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Koch">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#ffb627">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;800;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: ruhig, freundlich, wie ein Küchenzettel am Kühlschrank
+   IDEA: der eigene Kühlschrank – Fächer, Zettel, Haken
+   PICTURE: große Zutaten-Kacheln und Gerichte als Karten
+   COLOUR/TYPE: Tomatenrot + Basilikumgrün + Safrangelb, Nunito
+   LAYOUT: eine Spalte, Tabs unten, alles mit dem Daumen erreichbar */
+:root{color-scheme:light dark;
+--bg:light-dark(#fff5ea,#1c1511);--card:light-dark(#ffffff,#2a1f19);--soft:light-dark(#ffe9d6,#3a2b22);
+--ink:light-dark(#2e1f16,#fbeee3);--muted:light-dark(#7d6352,#c4a998);
+--red:light-dark(#ec5a3f,#ff7a5f);--green:light-dark(#2f9a5f,#6fd99a);--yellow:light-dark(#ffb627,#ffc95a);
+--c1:light-dark(#ffe0d8,#4a2620);--c2:light-dark(#d9f3e3,#1f3a2a);--c3:light-dark(#fff0c2,#45391a);--c4:light-dark(#dcecff,#1e2f45);--c5:light-dark(#efe4ff,#33264a);
+--line:light-dark(#f3d9c4,#4a382c);--shadow:0 1px 2px rgb(120 60 20/.06),0 8px 22px rgb(120 60 20/.09)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip;padding-bottom:calc(86px + env(safe-area-inset-bottom))}
+h1,h2,h3{line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:30px;font-weight:900}h2{font-size:21px;font-weight:900}h3{font-size:17px;font-weight:800}
+p{margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+body>header{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);padding:calc(10px + env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 10px max(16px,env(safe-area-inset-left));display:flex;align-items:center;justify-content:space-between;gap:12px}
+body>header strong{font-size:18px;font-weight:900;display:flex;align-items:center;gap:8px}
+body>header small{color:var(--muted);font-size:13px}
+main{max-width:720px;margin:0 auto;padding:4px 16px 24px}
+main>section{display:none;animation:fade .25s ease}
+main>section[data-on]{display:grid;gap:14px}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+article{background:var(--card);border-radius:20px;padding:16px;box-shadow:var(--shadow);display:grid;gap:12px}
+button{min-height:44px;border:0;border-radius:14px;padding:0 16px;background:var(--soft);font-weight:800;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;touch-action:manipulation}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--yellow);outline-offset:2px}
+button[data-primary]{background:var(--red);color:#fff}
+button[data-green]{background:var(--green);color:light-dark(#fff,#0d1a13)}
+button[data-ghost]{background:transparent;border:2px solid var(--line)}
+button:disabled{opacity:.45}
+input,select,textarea{min-height:44px;border:2px solid var(--line);border-radius:12px;background:var(--card);padding:8px 12px;font-size:16px;width:100%}
+label{display:grid;gap:4px;font-weight:700;font-size:14px;color:var(--muted)}
+[data-row]{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+[data-row]>[data-grow]{flex:1 1 140px}
+[data-muted]{color:var(--muted);font-size:14px}
+[data-chips]{display:flex;gap:8px;overflow-x:auto;padding:2px 0 6px;scrollbar-width:none}
+[data-chips]>button{flex:none;min-height:38px;border-radius:99px;padding:0 14px;font-size:14px}
+[data-chips]>button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+[data-badge]{display:inline-flex;align-items:center;gap:4px;border-radius:99px;padding:2px 10px;font-size:13px;font-weight:800;white-space:nowrap}
+[data-badge=ok]{background:color-mix(in srgb,var(--green) 18%,transparent);color:var(--green)}
+[data-badge=warn]{background:color-mix(in srgb,var(--yellow) 28%,transparent);color:light-dark(#7a5400,var(--yellow))}
+[data-badge=bad]{background:color-mix(in srgb,var(--red) 16%,transparent);color:var(--red)}
+[data-badge=deal]{background:var(--yellow);color:#3a2800}
+a[data-btn]{min-height:44px;border-radius:14px;border:2px solid var(--line);display:inline-flex;align-items:center;justify-content:center;font-weight:800;color:inherit;text-decoration:none;padding:0 16px}
+[data-big]{font-size:clamp(34px,9vw,46px);font-weight:900;line-height:1;white-space:nowrap}
+</style>
+<header>
+  <strong>🧊 Kühlschrank-Koch</strong>
+  <small id="sync">lokal gespeichert</small>
+</header>
+
+<main>
+
+<style>
+main>.section1 [data-hello]{display:grid;grid-template-columns:minmax(0,1fr) 128px;align-items:end;gap:4px 10px;padding:8px 2px 2px}
+main>.section1 [data-hello]>svg{grid-row:1/3;grid-column:2;width:128px;height:auto}
+[data-scene]{display:grid;place-items:center;gap:10px;text-align:center}
+[data-scene]>svg{width:150px;height:auto}
+[data-credit]{text-align:center;font-size:12px;color:var(--muted);opacity:.7;margin:18px 0 4px}
+main>.section1 [data-quick]{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+main>.section1 [data-quick]>button{flex-direction:column;min-height:92px;border-radius:18px;background:var(--card);box-shadow:var(--shadow);font-size:14px;padding:10px 6px;gap:2px}
+main>.section1 [data-quick]>button b{font-size:28px;line-height:1.1}
+[data-list]{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+[data-list]>li{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:14px;background:var(--soft)}
+[data-list]>li>[data-ico]{font-size:26px;width:34px;text-align:center;flex:none}
+[data-list]>li>div{flex:1}
+[data-list]>li>button{min-height:40px;padding:0 12px;flex:none}
+</style>
+<section class="section1" id="start">
+  <div data-hello>
+    <p data-muted id="today"></p>
+    <h1 id="hello">Na, Hunger?</h1>
+    <span id="potArt"></span>
+  </div>
+  <div data-quick>
+    <button data-act="go" data-to="rezepte" data-f="kann"><b id="qCan">0</b>kann ich kochen</button>
+    <button data-act="go" data-to="kuehlschrank"><b id="qWarn">0</b>bald verbrauchen</button>
+    <button data-act="go" data-to="angebote"><b id="qDeal">0</b>Angebote</button>
+  </div>
+  <article>
+    <h2>💶 Was soll's diesmal sein?</h2>
+    <div data-row>
+      <label data-grow>Budget in €<input id="pBud" type="number" inputmode="decimal" min="1" step="1" value="15"></label>
+      <label data-grow>Wie viele Tage?<input id="pDays" type="number" inputmode="numeric" min="1" max="7" value="2"></label>
+    </div>
+    <button data-primary data-act="plan">Vorschläge zeigen</button>
+    <ul data-list id="planOut"></ul>
+  </article>
+  <article id="warnCard" hidden>
+    <h2>⏰ Bald verbrauchen</h2>
+    <ul data-list id="warnList"></ul>
+  </article>
+  <article id="leftCard" hidden>
+    <h2>🍲 Reste &amp; Plan</h2>
+    <ul data-list id="leftList"></ul>
+  </article>
+  <button data-ghost data-act="surprise">🎲 Überrasch mich</button>
+</section>
+
+<style>
+[data-tiles]{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:10px}
+[data-tiles]>button{flex-direction:column;min-height:104px;background:var(--soft);border-radius:16px;padding:8px 6px;gap:2px;font-size:13px;font-weight:700;line-height:1.2;text-align:center;position:relative}
+[data-tiles]>button>b{font-size:34px;line-height:1.1}
+[data-tiles]>button{hyphens:auto;-webkit-hyphens:auto;overflow-wrap:anywhere}
+article[data-sticky]>[data-row]:first-child>b>svg{width:56px;height:56px}
+[data-tiles]>button>i{font-style:normal;font-size:12px;font-weight:800;color:var(--muted)}
+[data-tiles]>button[data-state=warn]{box-shadow:inset 0 0 0 2px var(--yellow)}
+[data-tiles]>button[data-state=bad]{box-shadow:inset 0 0 0 2px var(--red)}
+[data-tiles]>button[data-state=bad]>i{color:var(--red)}
+[data-tiles]>button[aria-pressed=true]{background:color-mix(in srgb,var(--green) 22%,var(--card));box-shadow:inset 0 0 0 2px var(--green)}
+[data-shelf]{display:grid;gap:8px}
+[data-shelf]>h3{font-size:14px;color:var(--muted);font-weight:800;padding-left:2px}
+</style>
+<section class="section2" id="kuehlschrank">
+  <div data-row>
+    <h1 data-grow>Kühlschrank</h1>
+    <button data-primary data-act="pick" data-mode="fridge">＋ Zutat</button>
+  </div>
+  <p data-muted>Tipp auf eine Zutat zum Bearbeiten. Rot heißt: heute verbrauchen.</p>
+  <div id="fridge" data-shelf></div>
+</section>
+
+<style>
+[data-recipes]{display:grid;gap:10px}
+[data-recipes]>button{display:flex;justify-content:flex-start;text-align:left;background:var(--card);box-shadow:var(--shadow);border-radius:18px;padding:12px;min-height:84px;gap:14px;font-weight:600}
+[data-recipes]>button>b{font-size:40px;width:64px;height:64px;display:grid;place-items:center;background:var(--soft);border-radius:16px;flex:none}
+[data-recipes]>button>b>svg{width:64px;height:64px;display:block}
+svg [data-steam] path{animation:steam 3.2s ease-in-out infinite;transform-box:fill-box}
+svg [data-steam] path+path{animation-delay:.6s}svg [data-steam] path+path+path{animation-delay:1.2s}
+@keyframes steam{0%{opacity:0;transform:translateY(6px)}40%{opacity:.9}100%{opacity:0;transform:translateY(-6px)}}
+[data-recipes]>button>span{display:grid;gap:4px;flex:1}
+[data-recipes]>button strong{font-size:17px;font-weight:900}
+[data-recipes]>button small{font-size:13px;color:var(--muted)}
+[data-seg]{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:var(--soft);border-radius:16px;padding:4px;gap:4px}
+[data-seg]>button{background:transparent;font-size:14px;padding:0 6px;border-radius:12px}
+[data-seg]>button[aria-pressed=true]{background:var(--card);box-shadow:var(--shadow)}
+[data-tiles][data-h]{display:flex;overflow-x:auto;padding:2px 2px 8px;scroll-snap-type:x proximity;scrollbar-width:none}
+[data-tiles][data-h]>button{flex:0 0 104px;scroll-snap-align:start}
+[data-tiles]>button[data-state=meh]{opacity:.5}
+[data-tiles]>button>u{text-decoration:none;position:absolute;top:6px;right:8px;font-size:14px}
+article[data-sticky]{position:sticky;bottom:calc(92px + env(safe-area-inset-bottom));z-index:3;box-shadow:0 8px 30px rgb(0 0 0/.18);border:2px solid var(--line)}
+[data-group]{display:grid;gap:8px}
+[data-tiles][data-h][data-wide]>button{flex:0 0 150px;min-height:132px;font-size:13px;line-height:1.2}
+[data-tip]{display:flex;align-items:center;gap:10px;background:var(--c3);border-radius:14px;padding:8px 8px 8px 12px;font-size:14px}
+[data-tip]>span{flex:1}
+[data-tip]>button{min-height:38px;background:var(--card);flex:none}
+[data-ing]>li>span>b{font-weight:900}
+[data-group]>h3{display:flex;justify-content:space-between;align-items:baseline}
+[data-group]>h3>small{font-size:13px;color:var(--muted);font-weight:700}
+</style>
+<section class="section3" id="rezepte">
+  <div><h1>Rezepte</h1><p data-muted id="rCount"></p></div>
+  <div data-seg><button data-act="rmode" data-m="rez">📖 Rezepte</button><button data-act="rmode" data-m="bau">🧩 Baukasten</button><button data-act="rmode" data-m="zut">🥕 Zutaten</button></div>
+  <div id="mRez" style="display:grid;gap:14px">
+    <input id="rq" type="search" placeholder="Gericht suchen… z. B. Geschnetzeltes, Gulasch, Hack" aria-label="Rezepte suchen">
+    <div data-chips id="rf"></div>
+    <div data-recipes id="rlist"></div>
+    <div id="rVar" style="display:grid;gap:10px"></div>
+  </div>
+  <div id="mBau" style="display:grid;gap:14px" hidden></div>
+  <div id="mZut" style="display:grid;gap:14px" hidden></div>
+</section>
+
+<style>
+main>.section4 [data-total]{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:8px}
+[data-check]{display:grid;gap:6px;margin:0;padding:0;list-style:none}
+[data-check]>li{display:flex;align-items:center;gap:10px;background:var(--soft);border-radius:14px;padding:6px 8px 6px 6px}
+[data-check]>li>button:first-child{width:48px;height:48px;padding:0;font-size:22px;background:var(--card);border:2px solid var(--line);flex:none}
+[data-check]>li[data-done]>button:first-child{background:var(--green);border-color:var(--green);color:#fff}
+[data-check]>li[data-done]>span{text-decoration:line-through;opacity:.55}
+[data-check]>li>span{flex:1;font-weight:700;line-height:1.25}
+[data-check]>li>span>small{display:block;font-weight:600;color:var(--muted);font-size:13px}
+[data-check]>li>button[data-price]{min-height:40px;padding:0 10px;background:var(--card);white-space:nowrap}
+[data-check]>li>button[data-x]{min-height:40px;width:40px;padding:0;background:transparent;color:var(--muted)}
+[data-meter]{height:10px;border-radius:99px;background:var(--soft);overflow:hidden}
+[data-meter]>i{display:block;height:100%;background:var(--green);border-radius:99px;transition:width .3s}
+[data-meter][data-over]>i{background:var(--red)}
+</style>
+<section class="section4" id="einkauf">
+  <div data-row>
+    <h1 data-grow>Einkauf</h1>
+    <button data-primary data-act="pick" data-mode="shop">＋ Artikel</button>
+  </div>
+  <article>
+    <div data-total>
+      <div>
+        <p data-muted>Noch übrig</p>
+        <p data-big id="rest">0,00 €</p>
+      </div>
+      <p data-muted id="cartInfo"></p>
+    </div>
+    <div data-meter id="meter"><i></i></div>
+    <div data-row>
+      <label data-grow>Budget €<input id="sBud" type="number" inputmode="decimal" step="0.5" min="0"></label>
+      <label data-grow>Pfand €<input id="sPfand" type="number" inputmode="decimal" step="0.25" min="0"></label>
+    </div>
+  </article>
+  <div id="shop"></div>
+  <div data-row>
+    <button data-green data-grow data-act="shopDone">✓ Einkauf fertig → Kühlschrank</button>
+  </div>
+  <div data-row>
+    <button data-ghost data-grow data-act="go" data-to="angebote">🏷️ Angebote</button>
+    <a id="wa" data-grow data-btn href="#" target="_blank" rel="noopener">💬 WhatsApp</a>
+    <button data-ghost data-grow data-act="copyList">📋 Kopieren</button>
+  </div>
+  <button data-ghost data-act="clearShop">Liste leeren</button>
+</section>
+
+<style>
+main>.section5 form{display:grid;gap:10px}
+</style>
+<section class="section5" id="angebote">
+  <h1>Angebote</h1>
+  <p data-muted id="dealNote"></p>
+  <ul data-list id="deals"></ul>
+  <article>
+    <h3>Neues Angebot eintragen</h3>
+    <form id="dealForm">
+      <label>Was?<input name="n" required placeholder="z. B. Hackfleisch gemischt 500 g"></label>
+      <div data-row>
+        <label data-grow>Zutat<select name="z" id="dealSel"></select></label>
+        <label data-grow>Preis €<input name="p" type="number" step="0.01" min="0" inputmode="decimal" required></label>
+      </div>
+      <label>Gültig bis<input name="u" type="date" required></label>
+      <button data-primary>Speichern</button>
+    </form>
+    <p data-muted>Am schnellsten: Schick Claude montags Screenshots vom Netto-Prospekt, dann trägt Claude die Woche für dich ein.</p>
+  </article>
+</section>
+
+<style>
+main>.section6 details{background:var(--card);border-radius:18px;box-shadow:var(--shadow);padding:0 16px}
+main>.section6 details[open]{padding-bottom:16px}
+main>.section6 summary{min-height:56px;display:flex;align-items:center;font-weight:900;font-size:17px;cursor:pointer;list-style:none}
+main>.section6 summary::after{content:"＋";margin-left:auto;color:var(--muted)}
+main>.section6 details[open]>summary::after{content:"−"}
+main>.section6 details dl{margin:0;display:grid;gap:10px}
+main>.section6 details dt{font-weight:800}
+main>.section6 details dd{margin:0;color:var(--muted)}
+[data-bars]{display:grid;gap:8px}
+[data-bars]>div{display:grid;grid-template-columns:72px minmax(0,1fr) 70px;align-items:center;gap:8px;font-size:14px}
+[data-bars]>div>i{height:14px;border-radius:99px;background:var(--green);display:block}
+[data-bars]>div>b{text-align:right;white-space:nowrap}
+</style>
+<section class="section6" id="mehr">
+  <h1>Mehr</h1>
+  <details open>
+    <summary>👤 Mein Profil</summary>
+    <div style="display:grid;gap:12px">
+      <div data-row>
+        <label data-grow>Portionen pro Tag<input id="ppd" type="number" min="1" max="5" inputmode="numeric"></label>
+        <label data-grow>Knoblauch<select id="knobi"><option value="normal">normal</option><option value="viel">extra viel 🧄</option></select></label>
+      </div>
+      <div data-row>
+        <label data-grow>Backofen<select id="ofen"><option value="1">hab ich</option><option value="0">hab ich nicht</option></select></label>
+        <label data-grow>Auflaufform<select id="form"><option value="1">hab ich</option><option value="0">hab ich nicht</option></select></label>
+      </div>
+      <p data-muted>Mag ich nicht – Rezepte damit werden ausgeblendet:</p>
+      <div data-chips id="dislikes" style="flex-wrap:wrap"></div>
+    </div>
+  </details>
+  <details>
+    <summary>📊 Statistik</summary>
+    <div id="stats" style="display:grid;gap:14px"></div>
+  </details>
+  <details><summary>🔁 Ersatz-Zutaten</summary><dl id="tErsatz"></dl></details>
+  <details><summary>🔪 Schnippel-Schule</summary><dl id="tSchnitt"></dl></details>
+  <details><summary>🧂 Gewürz-Guide</summary><dl id="tGewuerz"></dl></details>
+  <details><summary>❄️ Einfrieren</summary><dl id="tFrost"></dl></details>
+  <details><summary>🆘 Notfall-Hilfe beim Kochen</summary><dl id="tSos"></dl></details>
+  <details>
+    <summary>💾 Backup</summary>
+    <div style="display:grid;gap:10px">
+      <p data-muted>Deine Daten liegen in deinem Konto und zusätzlich im Browser. Für ganz sicher: Backup kopieren und irgendwo speichern.</p>
+      <button data-act="backupCopy">📋 Backup kopieren</button>
+      <textarea id="restoreTxt" rows="3" placeholder="Backup hier einfügen…"></textarea>
+      <button data-ghost data-act="restore">Backup wiederherstellen</button>
+      <label>Ansicht<select id="theme"><option value="">automatisch</option><option value="light">hell</option><option value="dark">dunkel</option></select></label>
+    </div>
+  </details>
+  <p data-credit>erstellt von Fabsi</p>
+</section>
+
+</main>
+
+<style>
+body>nav{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:6px max(6px,env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-left))}
+body>nav>button{flex-direction:column;gap:0;background:transparent;min-height:58px;padding:4px 0;font-size:12px;font-weight:800;color:var(--muted);border-radius:12px}
+body>nav>button>b{font-size:23px;line-height:1.2}
+body>nav>button[aria-current=page]{color:var(--ink);background:var(--soft)}
+body>nav>button[data-to=start][aria-current=page]{background:var(--c3)}
+body>nav>button[data-to=kuehlschrank][aria-current=page]{background:var(--c4)}
+body>nav>button[data-to=rezepte][aria-current=page]{background:var(--c1)}
+body>nav>button[data-to=einkauf][aria-current=page]{background:var(--c2)}
+body>nav>button[data-to=mehr][aria-current=page]{background:var(--c5)}
+body>header{background:linear-gradient(90deg,color-mix(in srgb,var(--c3) 85%,transparent),color-mix(in srgb,var(--c1) 85%,transparent))!important}
+main>.section1 [data-quick]>button[data-to=rezepte]{background:var(--c2)}
+main>.section1 [data-quick]>button[data-to=kuehlschrank]{background:var(--c4)}
+main>.section1 [data-quick]>button[data-to=angebote]{background:var(--c3)}
+main>.section1>article:first-of-type{background:linear-gradient(160deg,var(--c3),var(--card) 60%)}
+main>.section1>#warnCard{background:linear-gradient(160deg,var(--c1),var(--card) 60%)}
+main>.section1>#leftCard{background:linear-gradient(160deg,var(--c2),var(--card) 60%)}
+main>.section4 article:first-of-type{background:linear-gradient(160deg,var(--c2),var(--card) 65%)}
+[data-chips]>button[aria-pressed=true]{background:var(--red);color:#fff}
+[data-seg]>button[aria-pressed=true]{color:var(--red)}
+[data-recipes]>button>b{background:var(--c3)}
+[data-recipes]>button:hover{transform:translateY(-1px)}
+[data-tiles]>button{background:var(--card);box-shadow:var(--shadow)}
+[data-tiles]>button[data-act=bk][data-g=main][aria-pressed=true]{background:var(--c1);box-shadow:inset 0 0 0 2px var(--red)}
+[data-tiles]>button[data-act=bk][data-g=sauce][aria-pressed=true]{background:var(--c3);box-shadow:inset 0 0 0 2px var(--yellow)}
+[data-tiles]>button[data-act=bk][data-g=side][aria-pressed=true]{background:var(--c4);box-shadow:inset 0 0 0 2px #4a8fe0}
+[data-tiles]>button[data-act=bk][data-g=veg][aria-pressed=true]{background:var(--c2);box-shadow:inset 0 0 0 2px var(--green)}
+[data-ing]>li>b{background:var(--c3);border-radius:10px;width:36px;height:36px;display:grid;place-items:center}
+[data-hero]>b{background:linear-gradient(145deg,var(--c3),var(--c1))}
+[data-panes]>div:first-child{background:linear-gradient(160deg,var(--c3),var(--card) 70%)}
+[data-progress]>i[data-on]{background:linear-gradient(90deg,var(--yellow),var(--red))}
+main>.section6 details:has(#dislikes){background:linear-gradient(160deg,var(--c5),var(--card) 60%)}
+body>nav>button{position:relative}body>nav>button>sup{position:absolute;top:2px;left:calc(50% + 6px);background:var(--red);color:#fff;border-radius:99px;font-size:11px;padding:0 6px;line-height:18px}
+</style>
+<nav>
+  <button data-act="go" data-to="start"><b>🏠</b>Start</button>
+  <button data-act="go" data-to="kuehlschrank"><b>🧊</b>Kühlschrank</button>
+  <button data-act="go" data-to="rezepte"><b>📖</b>Rezepte</button>
+  <button data-act="go" data-to="einkauf"><b>🛒</b>Einkauf<sup id="navShop" hidden></sup></button>
+  <button data-act="go" data-to="mehr"><b>☰</b>Mehr</button>
+</nav>
+
+<style>
+dialog{border:0;padding:0;margin:auto;width:100%;max-width:680px;height:100%;max-height:100%;background:var(--bg);color:var(--ink)}
+@media(min-width:720px){dialog{height:auto;max-height:92vh;border-radius:24px}}
+dialog::backdrop{background:rgb(0 0 0/.45)}
+dialog>div{padding:calc(12px + env(safe-area-inset-top)) 16px calc(20px + env(safe-area-inset-bottom));display:grid;gap:14px}
+dialog header{display:flex;align-items:center;gap:10px}
+dialog header>button{width:44px;padding:0;flex:none}
+dialog header>h2{flex:1}
+[data-hero]{display:flex;align-items:center;gap:14px}
+[data-hero]>b>svg{width:110px;height:110px;display:block}
+[data-hero]>b{font-size:56px;width:110px;height:110px;display:grid;place-items:center;background:var(--card);border-radius:22px;box-shadow:var(--shadow);flex:none}
+[data-step]{display:flex;align-items:center;gap:6px}
+[data-step]>button{width:44px;padding:0;font-size:20px}
+[data-step]>b{min-width:96px;text-align:center}
+[data-ing]{display:grid;gap:6px;margin:0;padding:0;list-style:none}
+[data-ing]>li{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;background:var(--card)}
+[data-ing]>li>b{font-size:22px;width:30px;text-align:center}
+[data-ing]>li>span{flex:1;line-height:1.25}
+[data-ing]>li>span>small{display:block;color:var(--muted);font-size:13px}
+[data-ing]>li>em{font-style:normal;font-weight:800;white-space:nowrap}
+[data-stars]{display:flex;gap:4px}
+[data-stars]>button{width:44px;padding:0;font-size:22px;background:transparent}
+/* Koch-Modus */
+#cook>div{min-height:100%;align-content:start}
+[data-progress]{display:flex;gap:4px}
+[data-progress]>i{flex:1;height:6px;border-radius:99px;background:var(--soft)}
+[data-progress]>i[data-on]{background:var(--red)}
+[data-panes]{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+[data-panes]>div{background:var(--card);border-radius:18px;padding:14px;box-shadow:var(--shadow);display:grid;gap:6px;align-content:start}
+[data-panes]>div>b{font-size:52px;line-height:1}
+[data-panes]>div>small{font-size:12px;font-weight:900;color:var(--muted);text-transform:none}
+[data-panes] dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:4px 10px}
+[data-panes] dt{color:var(--muted);font-weight:700}
+[data-panes] dd{margin:0;font-weight:900}
+[data-say]{font-size:clamp(20px,5.4vw,25px);line-height:1.38;font-weight:700}
+[data-say] ol{margin:0;padding-left:1.3em;display:grid;gap:8px}
+[data-timer]{font-size:40px;font-weight:900;font-variant-numeric:tabular-nums}
+[data-toast]{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:50;background:var(--ink);color:var(--bg);border-radius:14px;padding:10px 10px 10px 16px;display:flex;align-items:center;gap:10px;box-shadow:var(--shadow);max-width:calc(100% - 32px);font-weight:700}
+[data-toast] button{min-height:36px;flex:none;white-space:nowrap;padding:0 12px;background:var(--yellow);color:#3a2800}
+</style>
+
+<dialog id="recipe"><div id="recipeBody"></div></dialog>
+<dialog id="cook"><div id="cookBody"></div></dialog>
+<dialog id="pick"><div>
+  <header><h2 id="pickTitle">Zutaten</h2><button data-primary data-act="close" aria-label="Fertig">✓</button></header>
+  <input id="pq" type="search" placeholder="Suchen…" aria-label="Zutat suchen">
+  <div id="pickBody" data-shelf></div>
+  <div data-row><input id="pFree" data-grow placeholder="Eigener Artikel, z. B. Cola"><button data-act="addFree">Hinzufügen</button></div>
+</div></dialog>
+<dialog id="item"><div id="itemBody"></div></dialog>
+<div data-toast id="toast" hidden></div>
+
+<script>
+{
+/* ---------- Zutaten: [Name, Icon, Gang, Preis, Packung, Haltbar (Tage), Basis] ---------- */
+const GANG={1:"🥦 Obst & Gemüse",2:"🥖 Brot",3:"🥫 Trocken & Konserven",4:"🧀 Kühlregal",5:"🥩 Fleisch & Wurst",6:"🧂 Gewürze & Vorrat",8:"❄️ Tiefkühl"};
+const I={
+zwiebel:["Zwiebeln","🧅",1,1.00,"Netz 1 kg",30],knoblauch:["Knoblauch","🧄",1,0.69,"Knolle",30],
+paprika:["Paprika","🫑",1,1.89,"Mix 500 g",10],karotte:["Karotten","🥕",1,0.99,"1 kg",21],
+pilze:["Champignons","🍄",1,1.79,"400 g",5],lauch:["Lauch","🥬",1,0.79,"1 Stange",10],
+kartoffel:["Kartoffeln","🥔",1,2.29,"2 kg",30],tomate:["Tomaten","🍅",1,1.49,"500 g",7],
+gurke:["Gurke","🥒",1,0.69,"Stück",7],rotkohl:["Rotkohl","🟣",1,0.99,"1 kg",30],
+suppengruen:["Suppengrün","🌿",1,1.19,"Bund",7],
+baguette:["Baguette","🥖",2,0.99,"Stück",3],toast:["Toast","🍞",2,1.19,"500 g",7],
+nudeln:["Nudeln","🍝",3,1.49,"1 kg",365],spaetzle:["Spätzle","🍜",3,1.29,"500 g",365],
+reis:["Reis","🍚",3,1.49,"1 kg",365],passiert:["Passierte Tomaten","🥫",3,0.79,"500 g",365],
+dosentomate:["Gehackte Tomaten","🥫",3,0.79,"Dose 400 g",365],tomatenmark:["Tomatenmark","🍅",3,0.59,"Dose/Tube",60],
+kidney:["Kidneybohnen","🫘",3,0.79,"Dose",365],mais:["Mais","🌽",3,0.79,"Dose",365],
+mehl:["Mehl","🌾",3,0.69,"1 kg",365],erbsen:["Erbsen","🟢",3,0.79,"Glas",365],linsen:["Linsen","🟤",3,1.49,"500 g",365],
+maggi_wg:["Maggi Fix Würstchengulasch","📦",3,0.69,"Tüte",365],maggi_hg:["Maggi Fix Hähnchen-Geschn.","📦",3,0.69,"Tüte",365],
+sahne:["Sahne","🥛",4,0.79,"200 ml",7],milch:["Milch","🥛",4,0.99,"1 l",7],butter:["Butter","🧈",4,1.99,"250 g",30],
+eier:["Eier","🥚",4,2.49,"10 Stück",21],streukaese:["Streukäse","🧀",4,1.79,"200 g",14],
+schmelzkaese:["Schmelzkäse","🫕",4,1.29,"200 g",21],schmand:["Schmand","🥣",4,0.79,"200 g",10],
+hack:["Hackfleisch gemischt","🥩",5,3.49,"500 g",1],gyros:["Gyros-Geschnetzeltes","🥙",5,2.99,"500 g",2],
+haehnchen:["Hähnchen-Geschnetzeltes","🍗",5,3.79,"400 g",2],schenkel:["Hähnchenschenkel","🍗",5,3.99,"1,1 kg",2],
+bockwurst:["Bockwurst","🌭",5,4.99,"1 kg",14],frikadellen:["Frikadellen","🍔",5,2.49,"500 g",7],
+speck:["Speckwürfel","🥓",5,1.49,"200 g",14],
+oel:["Öl","🫒",6,1.99,"1 l",999,1],salz:["Salz","🧂",6,0.39,"500 g",999,1],pfeffer:["Pfeffer","⚫",6,1.29,"Mühle",999,1],
+paprikapulver:["Paprikapulver","🌶️",6,0.99,"Dose",999,1],oregano:["Oregano","🌿",6,0.99,"Dose",999,1],
+zucker:["Zucker","🍬",6,0.99,"1 kg",999,1],bruehe:["Brühe","🍲",6,1.49,"Glas",365,1],
+senf:["Senf","🟡",6,0.69,"Tube",180,1],mayo:["Mayo","🥚",6,1.29,"Tube",60,1],
+ketchup:["Ketchup","🍅",6,1.19,"Flasche",90,1],roestzwiebeln:["Röstzwiebeln","🧅",6,0.99,"Becher",90,1],
+zucchini:["Zucchini","🥒",1,0.79,"Stück",7],brokkoli:["Brokkoli (TK)","🥦",8,1.29,"750 g",180],sossenpulver:["Bratensoße (Pulver)","🟫",3,0.49,"Tüte",365],
+apfelmus:["Apfelmus","🍏",3,0.99,"Glas",365],milchreis:["Milchreis","🍚",3,0.89,"500 g",365],kokosmilch:["Kokosmilch","🥥",3,1.19,"Dose",365],
+curry:["Currypulver","🟨",6,0.99,"Dose",999],soja:["Sojasoße","🍶",6,1.29,"Flasche",365],paniermehl:["Paniermehl","🍞",3,0.59,"400 g",365],
+sauerkraut:["Sauerkraut","🥬",3,0.79,"Dose",365],tortellini:["Tortellini","🥟",4,1.49,"500 g",14],gnocchi:["Gnocchi","🥟",4,1.29,"500 g",30],
+wraps:["Wraps","🌯",2,1.29,"6 Stück",14],gulasch:["Gulasch gemischt","🥩",5,4.79,"500 g",2],schinken:["Kochschinken","🥓",5,1.29,"200 g",7],
+salami:["Salami","🍕",5,1.49,"80 g",21]
+};
+const nm=id=>I[id]?I[id][0]:id.replace(/^x:/,"");
+const ic=id=>I[id]?I[id][1]:"🛍️";
+const basic=id=>!!(I[id]&&I[id][6]);
+/* ---------- Mehr Zutaten ---------- */
+Object.assign(I,{
+haehnchenbrust:["Hähnchen-Brustfilet","🍗",5,7.99,"1 kg",2],minutenschnitzel:["Hähnchen-Minutenschnitzel","🍗",5,3.99,"400 g",2],
+fluegel:["Chicken Wings","🍗",5,4.99,"1 kg",2],puteministeak:["Puten-Ministeaks","🦃",5,4.29,"400 g",2],
+putengeschn:["Puten-Geschnetzeltes","🦃",5,3.99,"400 g",2],putenschnitzel:["Putenschnitzel","🦃",5,4.49,"400 g",2],
+schweineschnitzel:["Schweineschnitzel","🐷",5,3.99,"500 g",2],kotelett:["Schweine-Kotelett","🐷",5,3.99,"700 g",2],
+schweinegulasch:["Schweinegulasch","🐷",5,3.79,"500 g",2],schweinefilet:["Schweinefilet","🐷",5,5.99,"500 g",2],
+nacken:["Nackensteaks","🐷",5,4.49,"600 g",3],bauch:["Schweinebauch","🥓",5,3.49,"500 g",2],
+rindergulasch:["Rindergulasch","🐮",5,5.99,"500 g",2],huefte:["Rinder-Hüftsteak","🐮",5,5.99,"300 g",2],
+rouladen:["Rinderrouladen","🐮",5,7.99,"600 g",2],rinderhack:["Rinderhack","🐮",5,4.49,"500 g",1],
+beinscheibe:["Beinscheibe vom Rind","🐮",5,6.99,"700 g",2],kalbsschnitzel:["Kalbsschnitzel (selten bei Netto)","🐄",5,7.99,"300 g",2],
+kalbsgeschn:["Kalbsgeschnetzeltes (selten bei Netto)","🐄",5,8.99,"400 g",2],bratwurst:["Bratwurst","🌭",5,2.79,"500 g",7],
+wiener:["Wiener Würstchen","🌭",5,2.29,"400 g",14],leberkaese:["Leberkäse","🍞",5,2.49,"400 g",7],
+lachs:["Lachsfilet (TK)","🐟",8,6.99,"500 g",180],seelachs:["Seelachsfilet (TK)","🐟",8,3.49,"400 g",180],
+fischstaebchen:["Fischstäbchen (TK)","🐟",8,2.49,"450 g",180],thunfisch:["Thunfisch (Dose)","🐟",3,1.29,"Dose 150 g",365],
+halloumi:["Halloumi","🧀",4,2.49,"250 g",30],tofu:["Tofu","⬜",4,1.99,"400 g",21],
+erbsenmoehren:["Erbsen & Möhren (TK)","🥕",8,1.49,"1 kg",180],bohnen:["Grüne Bohnen (TK)","🫛",8,1.69,"1 kg",180],
+rahmspinat:["Rahmspinat (TK)","🥬",8,1.49,"750 g",180],rosenkohl:["Rosenkohl (TK)","🥬",8,1.79,"1 kg",180],
+pommes:["Backofen-Pommes (TK)","🍟",8,1.79,"1 kg",180],kroketten:["Kroketten (TK)","🥔",8,1.99,"750 g",180],
+roesti:["Rösti-Ecken (TK)","🥔",8,1.79,"600 g",180],kraeuter:["TK-Kräuter","🌿",8,0.99,"50 g",180],
+wirsing:["Wirsing","🥬",1,1.29,"Stück",10],blumenkohl:["Blumenkohl","🥦",1,1.49,"Stück",7],weisskohl:["Weißkohl","🥬",1,0.99,"Stück",21],
+eisberg:["Eisbergsalat","🥬",1,0.99,"Stück",5],aubergine:["Aubergine","🍆",1,0.99,"Stück",7],fruehlingszwiebel:["Frühlingszwiebeln","🌱",1,0.59,"Bund",5],
+zitrone:["Zitronen","🍋",1,1.29,"4 Stück",21],kuerbis:["Hokkaido-Kürbis","🎃",1,1.99,"Stück",30],
+kichererbsen:["Kichererbsen","🫘",3,0.89,"Dose",365],ananas:["Ananas (Dose)","🍍",3,0.99,"Dose",365],
+kloesse:["Kartoffelklöße","🥟",3,1.29,"6 Stück",180],semmelknoedel:["Semmelknödel","🥟",3,1.49,"6 Stück",180],
+couscous:["Couscous","🌾",3,1.29,"500 g",365],bulgur:["Bulgur","🌾",3,1.19,"500 g",365],bandnudeln:["Bandnudeln","🍝",3,1.19,"500 g",365],
+schupfnudeln:["Schupfnudeln","🥖",4,1.49,"500 g",21],gewuerzgurke:["Gewürzgurken","🥒",3,1.29,"Glas",365],
+cremefraiche:["Crème fraîche","🥣",4,0.99,"200 g",14],quark:["Quark","🥣",4,1.19,"500 g",10],joghurt:["Griech. Joghurt","🥛",4,1.49,"500 g",14],
+feta:["Feta","🧀",4,1.49,"200 g",21],mozzarella:["Mozzarella","🧀",4,0.79,"125 g",10],hollandaise:["Sauce Hollandaise","🟡",3,0.99,"250 ml",90],
+bbqsauce:["BBQ-Soße","🍖",3,1.29,"Flasche",180],rotwein:["Rotwein (zum Kochen)","🍷",3,2.49,"1 l",365],
+mienudeln:["Mie-Nudeln","🍜",3,1.29,"250 g",365],lasagneplatten:["Lasagneplatten","🍝",3,1.19,"500 g",365],griess:["Grieß","🌾",3,0.79,"500 g",365],
+muskat:["Muskat","🟤",6,1.29,"Glas",999,1],majoran:["Majoran","🌿",6,0.99,"Dose",999,1],kuemmel:["Kümmel","🌰",6,0.99,"Dose",999,1],
+lorbeer:["Lorbeer","🍃",6,0.99,"Dose",999,1],chili:["Chiliflocken","🌶️",6,0.99,"Dose",999,1],zimt:["Zimt","🟫",6,0.99,"Dose",999,1],
+kreuzkuemmel:["Kreuzkümmel","🌰",6,1.29,"Dose",999,1],honig:["Honig","🍯",6,1.99,"Glas",999,1],essig:["Essig","🫙",6,0.69,"Flasche",999,1],
+speisestaerke:["Speisestärke","🌾",6,0.99,"Packung",999,1],zitronensaft:["Zitronensaft","🍋",6,0.79,"Flasche",365,1]
+});
+I.curry[6]=1;I.soja[6]=1;
+const PK={zwiebel:[12,"Stk"],knoblauch:[10,"Zehe"],paprika:[3,"Stk"],karotte:[10,"Stk"],pilze:[400,"g"],lauch:[1,"Stange"],kartoffel:[2000,"g"],tomate:[6,"Stk"],gurke:[1,"Stk"],rotkohl:[1000,"g"],suppengruen:[1,"Bund"],baguette:[1,"Stk"],toast:[20,"Scheiben"],nudeln:[1000,"g"],spaetzle:[500,"g"],reis:[1000,"g"],passiert:[500,"g"],dosentomate:[400,"g"],tomatenmark:[10,"EL"],kidney:[1,"Dose"],mais:[1,"Dose"],mehl:[1000,"g"],erbsen:[1,"Glas"],linsen:[500,"g"],maggi_wg:[1,"Tüte"],maggi_hg:[1,"Tüte"],sahne:[200,"ml"],milch:[1000,"ml"],butter:[250,"g"],eier:[10,"Stk"],streukaese:[200,"g"],schmelzkaese:[200,"g"],schmand:[200,"g"],hack:[500,"g"],gyros:[500,"g"],haehnchen:[400,"g"],schenkel:[1100,"g"],bockwurst:[1000,"g"],frikadellen:[500,"g"],speck:[200,"g"],zucchini:[1,"Stk"],brokkoli:[750,"g"],sossenpulver:[1,"Tüte"],apfelmus:[1,"Glas"],milchreis:[500,"g"],kokosmilch:[400,"ml"],paniermehl:[400,"g"],sauerkraut:[1,"Dose"],tortellini:[500,"g"],gnocchi:[500,"g"],wraps:[6,"Stk"],gulasch:[500,"g"],schinken:[200,"g"],salami:[80,"g"],
+haehnchenbrust:[1000,"g"],minutenschnitzel:[400,"g"],fluegel:[1000,"g"],puteministeak:[400,"g"],putengeschn:[400,"g"],putenschnitzel:[400,"g"],schweineschnitzel:[500,"g"],kotelett:[700,"g"],schweinegulasch:[500,"g"],schweinefilet:[500,"g"],nacken:[600,"g"],bauch:[500,"g"],rindergulasch:[500,"g"],huefte:[300,"g"],rouladen:[600,"g"],rinderhack:[500,"g"],beinscheibe:[700,"g"],kalbsschnitzel:[300,"g"],kalbsgeschn:[400,"g"],bratwurst:[500,"g"],wiener:[400,"g"],leberkaese:[400,"g"],lachs:[500,"g"],seelachs:[400,"g"],fischstaebchen:[450,"g"],thunfisch:[150,"g"],halloumi:[250,"g"],tofu:[400,"g"],erbsenmoehren:[1000,"g"],bohnen:[1000,"g"],rahmspinat:[750,"g"],rosenkohl:[1000,"g"],pommes:[1000,"g"],kroketten:[750,"g"],roesti:[600,"g"],kraeuter:[50,"g"],wirsing:[1,"Stk"],blumenkohl:[1,"Stk"],weisskohl:[1,"Stk"],eisberg:[1,"Stk"],aubergine:[1,"Stk"],fruehlingszwiebel:[1,"Bund"],zitrone:[4,"Stk"],kuerbis:[1,"Stk"],kichererbsen:[1,"Dose"],ananas:[1,"Dose"],kloesse:[6,"Stk"],semmelknoedel:[6,"Stk"],couscous:[500,"g"],bulgur:[500,"g"],bandnudeln:[500,"g"],schupfnudeln:[500,"g"],gewuerzgurke:[1,"Glas"],cremefraiche:[200,"g"],quark:[500,"g"],joghurt:[500,"g"],feta:[200,"g"],mozzarella:[125,"g"],hollandaise:[250,"ml"],bbqsauce:[1,"Flasche"],rotwein:[1000,"ml"],mienudeln:[250,"g"],lasagneplatten:[500,"g"],griess:[500,"g"]};
+const PL={Zehe:"Zehen",Stange:"Stangen",Dose:"Dosen",Tüte:"Tüten",Glas:"Gläser",Flasche:"Flaschen"};
+const size=id=>PK[id]?PK[id][0]:1;
+const unit=id=>PK[id]?PK[id][1]:"Pck";
+const metric=id=>["g","ml"].includes(unit(id));
+const rnd=(id,x)=>metric(id)?Math.max(5,x<50?Math.round(x/5)*5:Math.round(x/10)*10):Math.max(.5,Math.ceil(x*2-1e-6)/2);
+function fmtQ(id,q){const u=unit(id);
+  if(u==="g"||u==="ml"){if(q>=1000)return String(Math.round(q/100)/10).replace(".",",")+(u==="g"?" kg":" l");return Math.round(q)+" "+u}
+  const n=Math.round(q*10)/10;return String(n).replace(".",",")+" "+(n!==1&&PL[u]?PL[u]:u)}
+const PER={nudeln:125,bandnudeln:125,reis:80,spaetzle:160,kartoffel:250,zwiebel:.5,karotte:.6,eier:1.5,toast:2,mehl:60,milch:150,butter:15,knoblauch:.8,tomatenmark:.6,streukaese:30,gnocchi:170,tortellini:170,milchreis:80};
+
+
+/* ---------- Rezepte ---------- */
+/* ing: [id, Packungen, optional?]   st: [Text, Minuten, So soll es aussehen, Hitze, Icon] */
+const R=[
+{id:"bolo",n:"Oma-Bolognese",e:"🍝",p:6,min:60,t:["oma","deftig","topf"],keep:3,
+ing:[["hack",2],["zwiebel",1],["knoblauch",1],["paprika",1],["karotte",1,1],["pilze",1,1],["passiert",2],["dosentomate",1],["tomatenmark",1],["bruehe",1],["nudeln",2],["oel",1],["zucker",1],["paprikapulver",1]],
+prep:["3 Zwiebeln würfeln","Paprika klein würfeln","Karotten fein würfeln oder reiben","Pilze in Scheiben schneiden","Knoblauch fein hacken"],
+st:[["Großen Topf mit Öl richtig heiß machen. Pilze rein und 2 Minuten nicht rühren. Wenn sie braun sind: raus auf einen Teller.",5,"Pilze goldbraun, kein Wasser mehr im Topf","höchste Stufe","🍄"],
+["Hack in den Topf, flach drücken und erst liegen lassen. Dann krümelig braten. Etwas Salz, Pfeffer, Paprikapulver.",7,"Hack braun und krümelig, nicht grau","höchste Stufe","🥩"],
+["Zwiebeln, Paprika und Karotten dazu. Mit dem Löffel die braunen Reste vom Boden kratzen – da steckt der Geschmack.",5,"Zwiebeln glasig, Gemüse etwas weicher","Stufe 4","🧅"],
+["Knoblauch dazu, nur kurz mitbraten.",1,"Riecht stark nach Knobi, wird nicht braun","Stufe 4","🧄"],
+["2–3 EL Tomatenmark einrühren und kurz mitrösten.",2,"Tomatenmark wird etwas dunkler","Stufe 4","🍅"],
+["Passierte und gehackte Tomaten, 1 TL Brühe, eine Prise Zucker und die Pilze dazu. Einmal aufkochen, dann runterdrehen und Deckel schräg drauf.",30,"Leises Blubbern, Soße dickt langsam ein","Stufe 2","🫕"],
+["Nudelwasser aufsetzen, kräftig salzen. Nur die Nudeln kochen, die du heute isst.",10,"Nudeln bissfest","höchste Stufe","🍝"],
+["Abschmecken: Salz, Pfeffer, evtl. Zucker. Fertig!",0,"Schmeckt nach Oma","aus","😋"]],
+tip:"Schmeckt am zweiten Tag noch besser. Soße und Nudeln getrennt aufbewahren."},
+
+{id:"kaeselauch",n:"Käse-Lauch-Suppe",e:"🫕",p:7,min:45,t:["oma","deftig","topf"],keep:3,
+ing:[["hack",2],["lauch",3],["zwiebel",1],["knoblauch",1,1],["schmelzkaese",2],["sahne",1],["bruehe",1],["baguette",1,1],["oel",1]],
+prep:["Lauch längs halbieren, unter Wasser auffächern und den Sand rauswaschen, dann in Ringe","2 Zwiebeln würfeln","Knoblauch hacken","Schmelzkäse schon mal aufmachen"],
+st:[["Öl in den großen Topf. Hack krümelig und braun braten, leicht salzen und pfeffern.",8,"Hack braun und krümelig","höchste Stufe","🥩"],
+["Zwiebeln und Lauch dazu und anschwitzen, bis der Lauch zusammenfällt.",6,"Lauch weich, deutlich weniger geworden","Stufe 4","🥬"],
+["Knoblauch kurz mitbraten.",1,"Duftet, nicht braun","Stufe 4","🧄"],
+["Etwa 1,2 l Wasser und 2 TL Brühe dazu. Aufkochen und köcheln lassen.",15,"Lauch ganz weich","Stufe 3","💧"],
+["Hitze runter! Schmelzkäse in Stücken einrühren, bis alles geschmolzen ist. Ab jetzt nicht mehr sprudelnd kochen.",4,"Cremig, keine Käseklumpen","Stufe 2","🧀"],
+["Sahne dazu, mit Salz und Pfeffer abschmecken. Dazu Baguette.",2,"Sämig, würzig, Partysuppe","Stufe 1","🥖"]],
+tip:"Topf nur bis 2 cm unter den Rand füllen. Zu dick? Schluck Wasser. Zu dünn? Offen köcheln."},
+
+{id:"gyros",n:"Gyros-Pilz-Rahm mit Nudeln",e:"🥙",p:6,min:40,t:["deftig","topf"],keep:2,
+ing:[["gyros",2],["pilze",1],["paprika",1],["zwiebel",1],["knoblauch",1],["sahne",2],["tomatenmark",1],["bruehe",1],["nudeln",1],["streukaese",1,1],["oel",1]],
+prep:["Pilze in Scheiben","Paprika in Streifen","2 Zwiebeln in halbe Ringe","Knoblauch hacken"],
+st:[["Pilze im heißen Öl scharf anbraten, dann raus auf einen Teller.",5,"Pilze braun","höchste Stufe","🍄"],
+["Gyros in den Topf. Erst Saft rauskommen lassen und verkochen – dann brät es richtig.",10,"Fleisch rundum gebräunt, kein Saft mehr","höchste Stufe","🥙"],
+["Zwiebeln und Paprika dazu, Boden abkratzen.",5,"Zwiebeln glasig","Stufe 4","🫑"],
+["Knoblauch und 1 EL Tomatenmark kurz mitrösten.",2,"Tomatenmark etwas dunkler","Stufe 4","🧄"],
+["Sahne, 1 TL Brühe und Pilze dazu. Offen köcheln lassen. Jetzt Nudelwasser aufsetzen.",10,"Soße wird sämig und leicht rosa","Stufe 3","🥛"],
+["Handvoll Käse einrühren, ordentlich Pfeffer drüber, mit Nudeln servieren.",1,"Dick und cremig","Stufe 1","🧀"]],
+tip:"Das Gyros ist schon gewürzt – erst ganz am Ende salzen."},
+
+{id:"chili",n:"Chili con Carne",e:"🌶️",p:7,min:50,t:["deftig","topf"],keep:3,
+ing:[["hack",2],["kidney",2],["mais",1],["passiert",2],["paprika",1],["zwiebel",1],["knoblauch",1],["tomatenmark",1],["bruehe",1],["reis",1],["paprikapulver",1],["zucker",1],["oel",1]],
+prep:["2 Zwiebeln würfeln","Paprika würfeln","Knoblauch hacken","Bohnen und Mais abgießen, Bohnen kurz abspülen"],
+st:[["Hack im heißen Öl braun und krümelig braten.",8,"Hack braun","höchste Stufe","🥩"],
+["Zwiebeln und Paprika dazu.",5,"Zwiebeln glasig","Stufe 4","🫑"],
+["Knoblauch, 2 TL Paprikapulver (und Chili, wenn da) und 2 EL Tomatenmark kurz mitrösten.",2,"Riecht würzig","Stufe 4","🌶️"],
+["Passierte Tomaten, 200 ml Wasser, 1 TL Brühe, Bohnen, Mais und eine Prise Zucker dazu. Deckel schräg drauf.",25,"Dick und blubbernd","Stufe 2","🫘"],
+["Reis: 1 Tasse Reis + 2 Tassen Wasser + Salz, aufkochen, Deckel drauf, kleinste Stufe.",15,"Wasser weg, Reis weich","Stufe 1","🍚"],
+["Abschmecken und servieren.",0,"Kräftig und leicht süßlich","aus","😋"]],
+tip:"Chili ist am dritten Tag am besten. Lässt sich super einfrieren."},
+
+{id:"wurstgulasch",n:"Würstchengulasch",e:"🌭",p:6,min:35,t:["oma","schnell","topf"],keep:3,
+ing:[["bockwurst",1],["paprika",1],["zwiebel",1],["passiert",1],["tomatenmark",1],["maggi_wg",1,1],["nudeln",1],["paprikapulver",1],["oel",1]],
+prep:["Bockwurst in Scheiben","2 Zwiebeln würfeln","Paprika würfeln"],
+st:[["Zwiebeln und Paprika im Öl anbraten.",5,"Zwiebeln glasig","Stufe 5","🧅"],
+["Würstchen dazu und mitbraten, bis sie leicht braun sind.",4,"Ränder leicht gebräunt","Stufe 5","🌭"],
+["2 EL Tomatenmark kurz mitrösten.",1,"Etwas dunkler","Stufe 4","🍅"],
+["Passierte Tomaten, 300 ml Wasser und Maggi Fix einrühren (ohne Tüte: 1 TL Brühe, 1 TL Paprikapulver, Prise Zucker). Nudelwasser aufsetzen.",12,"Soße sämig","Stufe 2","🫕"],
+["Abschmecken und mit Nudeln essen.",0,"Wie in der Kantine von früher","aus","😋"]],
+tip:"Röstzwiebeln obendrauf machen es noch besser."},
+
+{id:"hackreis",n:"Hack-Paprika-Reispfanne",e:"🍚",p:6,min:35,t:["schnell","deftig","topf"],keep:3,
+ing:[["hack",2],["paprika",1],["zwiebel",1],["knoblauch",1],["tomatenmark",1],["reis",1],["bruehe",1],["streukaese",1,1],["oel",1],["paprikapulver",1]],
+prep:["2 Zwiebeln würfeln","Paprika würfeln","Knoblauch hacken","400 g Reis abwiegen (knapp halbe Packung)"],
+st:[["Hack im heißen Öl braun braten.",8,"Hack braun","höchste Stufe","🥩"],
+["Zwiebeln, Paprika, Knoblauch dazu.",5,"Gemüse weicher","Stufe 4","🫑"],
+["2 EL Tomatenmark und 1 TL Paprikapulver kurz rösten, dann Reis roh dazu und 1 Minute mitrühren.",2,"Reis glänzt","Stufe 4","🍚"],
+["900 ml Wasser + 2 TL Brühe dazu, Deckel drauf. Ab und zu umrühren.",18,"Reis weich, Flüssigkeit fast weg","Stufe 2","💧"],
+["Käse drüber, Deckel drauf, 2 Minuten schmelzen lassen.",2,"Käse geschmolzen","aus","🧀"]],
+tip:"Wenn der Reis noch hart ist: Schluck Wasser und 5 Minuten länger."},
+
+{id:"frika",n:"Frikadellen, Rotkohl & Püree",e:"🍔",p:4,min:35,t:["oma","guenstig"],keep:2,
+ing:[["frikadellen",1],["rotkohl",1],["kartoffel",1],["milch",1],["butter",1],["oel",1],["zucker",1]],
+prep:["1 kg Kartoffeln schälen und vierteln"],
+st:[["Kartoffeln in Salzwasser kochen.",20,"Gabel rutscht leicht rein","Stufe 6 → 4","🥔"],
+["Rotkohl im kleinen Topf mit einer Prise Zucker warm machen.",10,"Heiß, glänzend","Stufe 3","🟣"],
+["Frikadellen in der Pfanne mit etwas Öl von beiden Seiten braten.",8,"Außen knusprig, innen heiß","Stufe 5","🍔"],
+["Kartoffeln abgießen, Butter und einen Schluck warme Milch dazu, stampfen. Salzen.",3,"Cremiges Püree","aus","🧈"]],
+tip:"Eine Prise Muskat ins Püree = Oma-Level."},
+
+{id:"schenkel",n:"Hähnchenschenkel vom Blech",e:"🍗",p:4,min:60,t:["oma","deftig"],need:["ofen"],keep:2,
+ing:[["schenkel",1],["kartoffel",1],["zwiebel",1],["knoblauch",1],["paprika",1,1],["oel",1],["paprikapulver",1]],
+prep:["Kartoffeln in Spalten schneiden (Schale darf dran)","Zwiebeln in Viertel","Paprika in Streifen","Knoblauch zerdrücken"],
+st:[["Ofen auf 200 °C (Umluft 180 °C) vorheizen.",0,"Ofen an","200 °C","🔥"],
+["Kartoffeln, Zwiebeln, Paprika aufs Blech mit Backpapier, mit Öl, Salz und Paprikapulver mischen.",3,"Alles leicht ölig","—","🥔"],
+["Schenkel mit Öl, Salz, Paprikapulver und Knoblauch einreiben und mit der Haut nach oben drauflegen.",2,"Gut eingerieben","—","🍗"],
+["Ab in den Ofen.",50,"Haut knusprig braun, Fleischsaft klar","200 °C","⏲️"]],
+tip:"Wenn du reinstichst und der Saft rosa ist: noch 10 Minuten."},
+
+{id:"haehnchenrahm",n:"Hähnchen-Geschnetzeltes in Rahm",e:"🍗",p:4,min:30,t:["schnell"],keep:2,
+ing:[["haehnchen",2],["pilze",1],["zwiebel",1],["sahne",1],["bruehe",1],["maggi_hg",1,1],["reis",1],["oel",1]],
+prep:["Pilze in Scheiben","2 Zwiebeln würfeln"],
+st:[["Reis aufsetzen: 1 Tasse Reis + 2 Tassen Wasser + Salz, aufkochen, dann Deckel drauf, kleinste Stufe.",15,"Reis weich","Stufe 1","🍚"],
+["Hähnchen im heißen Öl in 2 Ladungen braun braten, rausnehmen.",8,"Goldbraun","höchste Stufe","🍗"],
+["Pilze und Zwiebeln im selben Topf anbraten.",5,"Pilze braun","Stufe 5","🍄"],
+["Sahne, 200 ml Wasser und Maggi Fix (oder 1 TL Brühe) einrühren, Fleisch zurück, köcheln lassen.",5,"Soße sämig","Stufe 3","🥛"]],
+tip:"Ein Spritzer Zitrone am Ende macht's frischer."},
+
+{id:"kaesspaetzle",n:"Käse-Spätzle-Pfanne",e:"🧀",p:3,min:20,t:["schnell","guenstig"],keep:2,
+ing:[["spaetzle",2],["streukaese",1],["zwiebel",1],["butter",1],["roestzwiebeln",1,1]],
+prep:["2 Zwiebeln in Ringe"],
+st:[["Zwiebeln in Butter langsam goldbraun braten, rausnehmen.",8,"Goldbraun und süßlich","Stufe 4","🧅"],
+["Spätzle nach Packung erwärmen oder kochen.",5,"Heiß","Stufe 5","🍜"],
+["Spätzle und Käse abwechselnd in den Topf schichten, Deckel drauf.",3,"Käse zieht Fäden","Stufe 1","🧀"],
+["Zwiebeln und Röstzwiebeln drüber, viel Pfeffer.",0,"Allgäu-Feeling","aus","😋"]],
+tip:"Ein Schluck Nudelwasser macht den Käse cremiger."},
+
+{id:"bratkartoffeln",n:"Bratkartoffeln mit Speck & Ei",e:"🥔",p:3,min:40,t:["oma","deftig","guenstig"],keep:2,
+ing:[["kartoffel",1],["speck",1],["zwiebel",1],["eier",1],["oel",1]],
+prep:["1 kg Kartoffeln waschen (Schale bleibt dran)","1 Zwiebel würfeln"],
+st:[["Kartoffeln mit Schale kochen, dann abkühlen lassen (am besten schon am Vortag).",20,"Gerade gar, nicht matschig","Stufe 6","🥔"],
+["Kartoffeln pellen und in Scheiben schneiden. Speck in der Pfanne auslassen.",4,"Speck brutzelt","Stufe 5","🥓"],
+["Kartoffeln dazu, 5 Minuten NICHT rühren, dann wenden.",15,"Goldbraune Krusten","Stufe 5","🍳"],
+["Zwiebeln in den letzten Minuten dazu, salzen. Daneben Spiegeleier braten.",5,"Eigelb noch flüssig","Stufe 4","🥚"]],
+tip:"Geduld ist das Geheimnis – zu frühes Rühren macht Matsch."},
+
+{id:"tomatennudeln",n:"Nudeln mit Tomatensoße",e:"🍅",p:4,min:25,t:["schnell","guenstig"],keep:3,
+ing:[["nudeln",1],["passiert",2],["zwiebel",1],["knoblauch",1],["tomatenmark",1],["streukaese",1,1],["oregano",1],["zucker",1],["oel",1]],
+prep:["1 Zwiebel fein würfeln","Knoblauch hacken"],
+st:[["Zwiebeln in Öl glasig dünsten, Knoblauch kurz dazu.",4,"Glasig","Stufe 4","🧅"],
+["1 EL Tomatenmark rösten, passierte Tomaten, Oregano, Salz und Prise Zucker dazu. Nudelwasser aufsetzen.",12,"Soße dickt ein","Stufe 2","🍅"],
+["Nudeln kochen, mit Soße und Käse servieren.",10,"Bissfest","höchste Stufe","🍝"]],
+tip:"Der Klassiker, wenn das Geld knapp ist."},
+
+{id:"kartoffelsuppe",n:"Kartoffelsuppe mit Würstchen",e:"🥣",p:7,min:50,t:["oma","topf"],keep:3,
+ing:[["kartoffel",1],["suppengruen",1],["zwiebel",1],["bockwurst",1],["bruehe",1],["sahne",1,1],["oel",1]],
+prep:["1,5 kg Kartoffeln schälen und würfeln","Suppengrün klein schneiden","1 Zwiebel würfeln","6–8 Würstchen in Scheiben"],
+st:[["Zwiebeln und Suppengrün in Öl anschwitzen.",5,"Gemüse glänzt","Stufe 4","🌿"],
+["Kartoffeln, 1,5 l Wasser und 3 TL Brühe dazu, köcheln.",20,"Kartoffeln weich","Stufe 3","🥔"],
+["Mit dem Stampfer grob zerdrücken, ein paar Stücke bleiben ganz.",2,"Sämig mit Stücken","aus","🥣"],
+["Würstchen rein und ziehen lassen, nicht kochen. Sahne dazu, abschmecken.",5,"Würstchen heiß","Stufe 2","🌭"]],
+tip:"Majoran macht sie richtig nach Oma, falls du welchen hast."},
+
+{id:"wikinger",n:"Wikinger-Eintopf",e:"🛡️",p:7,min:45,t:["oma","deftig","topf"],keep:3,
+ing:[["hack",2],["paprika",1],["zwiebel",1],["passiert",1],["schmelzkaese",1],["sahne",1],["reis",1],["bruehe",1],["oel",1]],
+prep:["2 Zwiebeln würfeln","Paprika würfeln","300 g Reis abwiegen"],
+st:[["Hack im heißen Öl braun braten.",8,"Braun und krümelig","höchste Stufe","🥩"],
+["Zwiebeln und Paprika dazu.",5,"Glasig","Stufe 4","🫑"],
+["Passierte Tomaten, 1 l Wasser, 2 TL Brühe und den Reis dazu. Öfter umrühren!",18,"Reis weich","Stufe 2","🍚"],
+["Schmelzkäse und Sahne einrühren, bis alles cremig ist.",3,"Cremig und dick","Stufe 1","🧀"]],
+tip:"Wird beim Stehen dicker – beim Aufwärmen einen Schluck Wasser dazu."},
+
+{id:"ruehrei",n:"Rührei mit Pilzen & Toast",e:"🍳",p:2,min:15,t:["schnell","guenstig"],keep:0,
+ing:[["eier",1],["pilze",1],["zwiebel",1,1],["butter",1],["toast",1]],
+prep:["Pilze in Scheiben","½ Zwiebel fein würfeln","5–6 Eier mit Salz und Pfeffer verquirlen"],
+st:[["Pilze und Zwiebel in Butter braun braten.",5,"Pilze braun","Stufe 5","🍄"],
+["Hitze runter, Eier rein, langsam mit dem Löffel schieben.",3,"Noch leicht feucht = perfekt","Stufe 2","🍳"],
+["Mit Toast servieren.",0,"Fluffig","aus","🍞"]],
+tip:"Rührei vom Herd nehmen, bevor es fertig aussieht – es gart nach."},
+
+{id:"pfannkuchen",n:"Pfannkuchen",e:"🥞",p:3,min:25,t:["schnell","guenstig"],keep:1,
+ing:[["mehl",1],["eier",1],["milch",1],["zucker",1],["oel",1]],
+prep:["250 g Mehl, 3 Eier, 500 ml Milch und eine Prise Salz glatt rühren, 10 Minuten stehen lassen"],
+st:[["Pfanne mit wenig Öl heiß werden lassen.",2,"Öl glänzt","Stufe 4","🍳"],
+["Eine Kelle Teig rein, Pfanne schwenken. Wenden, wenn der Rand fest ist.",3,"Goldbraun","Stufe 4","🥞"],
+["Süß mit Zucker oder herzhaft mit Käse.",0,"Stapel wird hoch","aus","😋"]],
+tip:"Erster Pfannkuchen wird immer nix – ganz normal."},
+
+{id:"haehnchenreis",n:"Paprika-Hähnchen mit Reis",e:"🍛",p:4,min:30,t:["schnell"],keep:2,
+ing:[["haehnchen",2],["paprika",1],["zwiebel",1],["knoblauch",1],["tomatenmark",1],["reis",1],["sahne",1,1],["paprikapulver",1],["oel",1]],
+prep:["Paprika in Streifen","Zwiebeln in Ringe","Knoblauch hacken"],
+st:[["Reis aufsetzen (1 : 2 mit Wasser, Deckel, kleinste Stufe).",15,"Reis weich","Stufe 1","🍚"],
+["Hähnchen scharf anbraten, mit Paprikapulver und Salz würzen.",7,"Goldbraun","höchste Stufe","🍗"],
+["Zwiebeln, Paprika, Knoblauch dazu, 1 EL Tomatenmark rösten.",5,"Paprika bissfest","Stufe 4","🫑"],
+["Schluck Wasser oder Sahne dazu, kurz köcheln.",3,"Leicht sämig","Stufe 3","🥛"]],
+tip:"Schmeckt auch kalt als Reissalat."},
+
+{id:"ofenkartoffel",n:"Ofenkartoffeln mit Knobi-Schmand",e:"🥔",p:3,min:50,t:["guenstig"],need:["ofen"],keep:2,
+ing:[["kartoffel",1],["schmand",1],["knoblauch",1],["oel",1]],
+prep:["Große Kartoffeln waschen und halbieren","1–2 Knoblauchzehen sehr fein hacken"],
+st:[["Ofen auf 200 °C vorheizen.",0,"Ofen an","200 °C","🔥"],
+["Schnittfläche mit Öl und Salz einreiben, mit der Schnittseite nach unten aufs Blech.",40,"Unten goldbraun, innen weich","200 °C","🥔"],
+["Schmand mit Knoblauch, Salz, Pfeffer verrühren.",2,"Glatt","—","🥣"]],
+tip:"Rest Speck oder Käse drauf – geht immer."},
+
+{id:"kartoffelsalat",n:"Würstchen mit Kartoffelsalat",e:"🌭",p:4,min:35,t:["oma","guenstig"],keep:2,
+ing:[["bockwurst",1],["kartoffel",1],["zwiebel",1],["mayo",1],["gurke",1,1],["senf",1]],
+prep:["1 kg Kartoffeln waschen","1 Zwiebel sehr fein würfeln"],
+st:[["Kartoffeln mit Schale kochen.",20,"Gerade gar","Stufe 6","🥔"],
+["Abkühlen, pellen, in Scheiben schneiden.",10,"Lauwarm","—","🔪"],
+["Zwiebel, 4–5 EL Mayo, 1 TL Senf, Salz, Pfeffer und einen Schluck Kochwasser untermischen. Ziehen lassen.",15,"Saftig, nicht trocken","—","🥗"],
+["Würstchen in heißem (nicht kochendem) Wasser warm machen.",8,"Heiß, nicht geplatzt","Stufe 2","🌭"]],
+tip:"Über Nacht durchgezogen schmeckt er am besten."},
+
+{id:"topfauflauf",n:"Nudel-Hack-Topf mit Käsedeckel",e:"🍲",p:5,min:35,t:["deftig","topf"],keep:3,
+ing:[["hack",1],["nudeln",1],["passiert",1],["paprika",1],["zwiebel",1],["streukaese",1],["oel",1]],
+prep:["2 Zwiebeln würfeln","Paprika würfeln","500 g Nudeln abwiegen"],
+st:[["Nudelwasser aufsetzen. Hack im großen Topf braun braten.",8,"Hack braun","höchste Stufe","🥩"],
+["Zwiebeln und Paprika dazu, dann passierte Tomaten. Würzen.",10,"Soße blubbert","Stufe 3","🍅"],
+["Nudeln 2 Minuten kürzer kochen als auf der Packung, abgießen, in die Soße.",8,"Bissfest","höchste Stufe","🍝"],
+["Käse drüber, Deckel drauf, schmelzen lassen.",4,"Käsedeckel geschmolzen","Stufe 1","🧀"]],
+tip:"Auflauf ohne Auflaufform – Deckel drauf, fertig."}
+];
+R.push(
+{id:"gulaschsuppe",n:"Hack-Gulaschsuppe",e:"🥣",p:6,min:45,t:["deftig","topf","oma"],keep:3,
+ing:[["hack",2],["kartoffel",1],["paprika",1],["zwiebel",1],["knoblauch",1],["tomatenmark",1],["passiert",1],["bruehe",1],["paprikapulver",1],["oel",1],["baguette",1,1]],
+prep:["600 g Kartoffeln schälen und klein würfeln","Paprika und 2 Zwiebeln würfeln","Knoblauch hacken"],
+st:[["Hack im heißen Öl braun braten.",8,"Braun und krümelig","höchste Stufe","🥩"],["Zwiebeln, Paprika, Knoblauch dazu, dann 2 EL Tomatenmark und 2 TL Paprikapulver kurz rösten.",5,"Duftet kräftig","Stufe 4","🌶️"],["Kartoffeln, passierte Tomaten, 1,2 l Wasser und 2 TL Brühe dazu.",25,"Kartoffeln weich","Stufe 3","🥔"],["Abschmecken, mit Brot servieren.",0,"Kräftig und sämig","aus","😋"]],tip:"Ein Klecks Schmand obendrauf macht sie perfekt."},
+{id:"carbonara",n:"Spaghetti Carbonara",e:"🍝",p:3,min:20,t:["schnell","guenstig"],keep:1,
+ing:[["nudeln",1],["speck",1],["eier",1],["streukaese",1],["knoblauch",1,1]],prep:["3 Eier mit einer Handvoll Käse und viel Pfeffer verquirlen"],
+st:[["Nudeln in Salzwasser kochen.",10,"Bissfest","höchste Stufe","🍝"],["Speck in der Pfanne knusprig braten, dann Herd aus.",5,"Knusprig","Stufe 5","🥓"],["Nudeln tropfnass zum Speck, Pfanne vom Herd, Eimasse unterrühren, Schluck Nudelwasser dazu.",1,"Cremig, kein Rührei","aus","🥚"]],tip:"Die Pfanne muss vom Herd sein – sonst wird es Rührei."},
+{id:"nudelauflauf",n:"Nudelauflauf mit Schinken",e:"🧀",p:5,min:45,t:["oma","deftig"],need:["ofen","form"],keep:2,
+ing:[["nudeln",1],["schinken",1],["sahne",2],["eier",1],["streukaese",1]],prep:["Schinken würfeln","2 Eier mit Sahne, Salz und Pfeffer verquirlen"],
+st:[["Ofen auf 200 °C. Nudeln 3 Minuten kürzer kochen als angegeben.",8,"Noch etwas fest","höchste Stufe","🍝"],["Nudeln und Schinken in die Form, Eier-Sahne drüber, Käse drauf.",3,"Gut bedeckt","—","🧀"],["Backen.",25,"Käse goldbraun","200 °C","🔥"]],tip:"Ohne Auflaufform? Nimm den Nudel-Hack-Topf mit Käsedeckel."},
+{id:"kartoffelhack",n:"Kartoffel-Hack-Pfanne",e:"🥔",p:5,min:40,t:["deftig","topf"],keep:2,
+ing:[["hack",2],["kartoffel",1],["zwiebel",1],["paprika",1],["streukaese",1,1],["paprikapulver",1],["oel",1]],prep:["1 kg Kartoffeln schälen, klein würfeln","Zwiebeln und Paprika würfeln"],
+st:[["Kartoffelwürfel 8 Minuten in Salzwasser vorkochen, abgießen.",8,"Fast gar","Stufe 6","🥔"],["Hack im großen Topf braun braten, würzen.",8,"Braun","höchste Stufe","🥩"],["Kartoffeln, Zwiebeln, Paprika dazu und braten, bis die Kartoffeln Krusten haben.",12,"Goldbraune Kartoffeln","Stufe 5","🔥"],["Käse drüber, Deckel drauf.",2,"Geschmolzen","aus","🧀"]],tip:"Ein Spiegelei obendrauf und es ist Kneipenessen."},
+{id:"gefuelltepaprika",n:"Gefüllte Paprika im Topf",e:"🫑",p:4,min:50,t:["oma","deftig"],keep:2,
+ing:[["hack",1],["paprika",2],["reis",1],["zwiebel",1],["passiert",2],["zucker",1],["paprikapulver",1]],prep:["100 g Reis abwiegen","1 Zwiebel fein würfeln","Paprika: Deckel ab, Kerne raus (4–6 Stück)"],
+st:[["Hack, rohen Reis, Zwiebel, Salz, Pfeffer und Paprikapulver mischen und in die Paprika füllen.",5,"Gut gefüllt","—","🫑"],["Passierte Tomaten mit 300 ml Wasser, Salz und Prise Zucker in den Topf, Paprika aufrecht reinstellen, Deckel drauf.",40,"Reis in der Füllung weich","Stufe 2","🍅"],["Soße abschmecken. Dazu Reis oder Brot.",0,"Wie bei Oma","aus","😋"]],tip:"Deckel drauf lassen, sonst wird der Reis in der Füllung nicht gar."},
+{id:"senfeier",n:"Eier in Senfsoße mit Kartoffeln",e:"🥚",p:3,min:35,t:["oma","guenstig"],keep:1,
+ing:[["eier",1],["kartoffel",1],["zwiebel",1],["senf",1],["sahne",1],["mehl",1],["bruehe",1],["butter",1]],prep:["Kartoffeln schälen und vierteln","1 Zwiebel fein würfeln"],
+st:[["Kartoffeln in Salzwasser kochen.",20,"Gar","Stufe 5","🥔"],["6 Eier 8 Minuten kochen, abschrecken, pellen.",8,"Hart, aber nicht grau","Stufe 6","🥚"],["Zwiebel in Butter glasig, 1 EL Mehl drüber, mit 300 ml Wasser + 1 TL Brühe ablöschen, glatt rühren.",4,"Soße dickt ein","Stufe 3","🥣"],["Sahne und 2–3 EL Senf einrühren, Eier halbiert reinlegen.",3,"Cremig und senfig","Stufe 1","🟡"]],tip:"Echtes Kindheitsessen – Kartoffeln mit der Gabel in der Soße zerdrücken."},
+{id:"strammermax",n:"Strammer Max",e:"🍳",p:2,min:10,t:["schnell","guenstig"],keep:0,
+ing:[["toast",1],["eier",1],["schinken",1],["butter",1]],prep:["Toast toasten"],
+st:[["Toast mit Butter bestreichen, Schinken drauf.",2,"Belegt","—","🍞"],["Spiegeleier braten und drauflegen. Pfeffer drüber.",5,"Eigelb flüssig","Stufe 4","🍳"]],tip:"Gewürzgurke dazu – fertig ist das Abendbrot."},
+{id:"nudelsuppe",n:"Omas Hühnernudelsuppe",e:"🍜",p:6,min:70,t:["oma","topf"],keep:3,
+ing:[["schenkel",1],["suppengruen",1],["zwiebel",1],["nudeln",1],["bruehe",1]],prep:["Suppengrün klein schneiden","1 Zwiebel halbieren"],
+st:[["Schenkel mit 2 l Wasser, Zwiebel und 2 TL Brühe aufkochen, Schaum abschöpfen.",45,"Fleisch löst sich vom Knochen","Stufe 2","🍗"],["Schenkel rausnehmen, Haut und Knochen weg, Fleisch zupfen.",5,"Fleisch in Stücken","—","🍗"],["Suppengrün und 200 g Nudeln in die Brühe, Fleisch zurück.",10,"Nudeln gar","Stufe 3","🍜"]],tip:"Hilft auch gegen Erkältung – sagt jede Oma."},
+{id:"kartoffelpuffer",n:"Kartoffelpuffer mit Apfelmus",e:"🥞",p:3,min:40,t:["oma","guenstig"],keep:1,
+ing:[["kartoffel",1],["eier",1],["mehl",1],["zwiebel",1],["apfelmus",1],["oel",1]],prep:["1 kg Kartoffeln schälen und fein reiben","1 Zwiebel fein reiben","Masse im Küchentuch kräftig ausdrücken"],
+st:[["Kartoffeln, Zwiebel, 2 Eier, 2 EL Mehl und Salz mischen.",2,"Feucht, aber fest","—","🥣"],["Viel Öl in der Pfanne heiß machen, flache Puffer braten, je Seite 3–4 Minuten.",20,"Goldbraun und knusprig","Stufe 5","🥞"],["Auf Küchenpapier abtropfen, mit Apfelmus essen.",0,"Rummel-Feeling","aus","🍏"]],tip:"Je flacher, desto knuspriger."},
+{id:"armeritter",n:"Arme Ritter",e:"🍞",p:2,min:15,t:["schnell","guenstig","oma"],keep:0,
+ing:[["toast",1],["eier",1],["milch",1],["zucker",1],["butter",1]],prep:["2 Eier, 200 ml Milch und eine Prise Zucker verquirlen"],
+st:[["Toast kurz in der Eiermilch wenden.",2,"Vollgesogen, nicht matschig","—","🍞"],["In Butter von beiden Seiten goldbraun braten, mit Zucker bestreuen.",8,"Goldbraun","Stufe 4","🧈"]],tip:"Mit Zimt-Zucker noch besser."},
+{id:"milchreis",n:"Milchreis",e:"🍚",p:3,min:35,t:["guenstig","oma"],keep:2,
+ing:[["milchreis",1],["milch",1],["zucker",1],["butter",1],["apfelmus",1,1]],prep:["Topf mit dickem Boden bereitstellen"],
+st:[["1 l Milch mit 1 EL Butter, 2 EL Zucker und Prise Salz aufkochen.",4,"Kocht kurz auf","Stufe 5","🥛"],["250 g Milchreis einrühren, Deckel drauf, kleinste Stufe, ab und zu rühren.",30,"Cremig, Reis weich","Stufe 1","🍚"]],tip:"Setzt gern unten an – öfter umrühren."},
+{id:"shakshuka",n:"Shakshuka",e:"🍳",p:2,min:25,t:["schnell","guenstig"],keep:0,
+ing:[["eier",1],["passiert",1],["paprika",1],["zwiebel",1],["knoblauch",1],["paprikapulver",1],["baguette",1,1],["oel",1]],prep:["Paprika und Zwiebel würfeln","Knoblauch hacken"],
+st:[["Zwiebel, Paprika und Knoblauch in Öl anbraten, 1 TL Paprikapulver dazu.",6,"Weich","Stufe 4","🫑"],["Passierte Tomaten dazu, salzen, köcheln.",8,"Dick","Stufe 3","🍅"],["4 Mulden machen, Eier reinschlagen, Deckel drauf.",7,"Eiweiß fest, Eigelb weich","Stufe 2","🍳"]],tip:"Mit Brot direkt aus der Pfanne dippen."},
+{id:"aglio",n:"Spaghetti Aglio e Olio",e:"🧄",p:2,min:15,t:["schnell","guenstig"],keep:0,
+ing:[["nudeln",1],["knoblauch",1],["oel",1],["streukaese",1,1]],prep:["6 Knoblauchzehen in dünne Scheiben"],
+st:[["Nudeln in Salzwasser kochen.",10,"Bissfest","höchste Stufe","🍝"],["Reichlich Öl mit dem Knoblauch langsam erhitzen (Chili, wenn da).",4,"Knoblauch hellgold, nicht braun!","Stufe 3","🧄"],["Nudeln mit einem Schluck Nudelwasser untermischen, salzen.",1,"Glänzend","aus","😋"]],tip:"Für Knobi-Fans – und kostet fast nichts."},
+{id:"pizzatoast",n:"Pizza-Toast",e:"🍕",p:2,min:15,t:["schnell","guenstig"],need:["ofen"],keep:0,
+ing:[["toast",1],["tomatenmark",1],["streukaese",1],["salami",1,1],["oregano",1]],prep:["Tomatenmark mit etwas Wasser glatt rühren"],
+st:[["Ofen auf 200 °C. Toast mit Tomatenmark bestreichen, Oregano drauf.",3,"Rot bestrichen","200 °C","🍅"],["Salami und Käse drauf, backen.",8,"Käse blubbert","200 °C","🍕"]],tip:"Reste von Paprika oder Pilzen passen auch drauf."},
+{id:"bauernfruehstueck",n:"Bauernfrühstück",e:"🍳",p:2,min:30,t:["oma","deftig","guenstig"],keep:0,
+ing:[["kartoffel",1],["eier",1],["speck",1],["zwiebel",1],["oel",1]],prep:["500 g gekochte Kartoffeln in Scheiben (Reste sind perfekt)","1 Zwiebel würfeln","4 Eier verquirlen"],
+st:[["Speck auslassen, Kartoffeln dazu und knusprig braten.",12,"Goldbraun","Stufe 5","🥔"],["Zwiebeln dazu.",3,"Glasig","Stufe 4","🧅"],["Eier drüber, stocken lassen, einmal umrühren.",4,"Ei fest","Stufe 3","🍳"]],tip:"Mit Gewürzgurke servieren."},
+{id:"curry",n:"Hähnchen-Curry mit Reis",e:"🍛",p:4,min:30,t:["schnell"],keep:2,
+ing:[["haehnchen",2],["kokosmilch",1],["curry",1],["paprika",1],["zwiebel",1],["knoblauch",1],["reis",1],["oel",1]],prep:["Paprika in Streifen","Zwiebel würfeln","Knoblauch hacken"],
+st:[["Reis aufsetzen (1 : 2 mit Wasser, Deckel, kleinste Stufe).",15,"Weich","Stufe 1","🍚"],["Hähnchen scharf anbraten.",7,"Goldbraun","höchste Stufe","🍗"],["Zwiebel, Paprika, Knoblauch und 2 TL Curry kurz mitbraten.",3,"Duftet","Stufe 4","🟨"],["Kokosmilch dazu, salzen, köcheln.",8,"Sämig","Stufe 3","🥥"]],tip:"Prise Zucker und Spritzer Zitrone runden ab."},
+{id:"tortellini",n:"Tortellini in Schinken-Sahne",e:"🥟",p:3,min:15,t:["schnell"],keep:1,
+ing:[["tortellini",2],["schinken",1],["sahne",1],["streukaese",1,1],["zwiebel",1,1]],prep:["Schinken würfeln"],
+st:[["Tortellini nach Packung kochen.",4,"Schwimmen oben","Stufe 6","🥟"],["Schinken anbraten, Sahne dazu, kurz einkochen, pfeffern.",5,"Sämig","Stufe 4","🥛"],["Tortellini unterheben, Käse drüber.",1,"Cremig","aus","🧀"]],tip:"Studentenklassiker in 15 Minuten."},
+{id:"gnocchipfanne",n:"Gnocchi-Pfanne mit Speck & Paprika",e:"🥔",p:3,min:20,t:["schnell"],keep:1,
+ing:[["gnocchi",2],["speck",1],["paprika",1],["zwiebel",1],["streukaese",1,1],["oel",1]],prep:["Paprika und Zwiebel würfeln"],
+st:[["Gnocchi ohne Vorkochen in Öl braten, bis sie Krusten haben.",8,"Goldbraun","Stufe 5","🥔"],["Speck, Paprika und Zwiebel dazu.",6,"Speck knusprig","Stufe 5","🥓"],["Käse drüber, Deckel kurz drauf.",2,"Geschmolzen","aus","🧀"]],tip:"Gnocchi direkt braten ist knuspriger als kochen."},
+{id:"gyroswraps",n:"Gyros-Wraps",e:"🌯",p:3,min:20,t:["schnell"],keep:1,
+ing:[["gyros",1],["wraps",1],["gurke",1],["tomate",1],["schmand",1],["knoblauch",1],["zwiebel",1,1]],prep:["Gurke und Tomaten klein schneiden","Schmand mit Knoblauch und Salz zu Knobi-Soße verrühren"],
+st:[["Gyros scharf braten, bis es knusprig ist.",10,"Knusprige Ränder","höchste Stufe","🥙"],["Wraps kurz in der trockenen Pfanne warm machen.",2,"Weich","Stufe 4","🌯"],["Soße, Gemüse und Fleisch rein und rollen.",2,"Fest gerollt","—","😋"]],tip:"Unten einschlagen, dann tropft nichts."},
+{id:"nudelsalat",n:"Omas Nudelsalat",e:"🥗",p:5,min:30,t:["oma","guenstig"],keep:3,
+ing:[["nudeln",1],["mayo",1],["mais",1],["gurke",1],["bockwurst",1],["eier",1,1]],prep:["Würstchen in Scheiben","Gurke würfeln"],
+st:[["500 g Nudeln (am besten Spirelli) kochen, kalt abspülen.",12,"Kalt","Stufe 6","🍝"],["Mit Mayo, Mais, Gurke, Würstchen, Salz, Pfeffer und etwas Gurkenwasser mischen.",5,"Saftig","—","🥗"],["Mindestens 1 Stunde im Kühlschrank ziehen lassen.",60,"Durchgezogen","Kühlschrank","❄️"]],tip:"Am nächsten Tag noch einen Löffel Mayo dazu."},
+{id:"bratreis",n:"Gebratener Reis mit Ei",e:"🍚",p:3,min:20,t:["schnell","guenstig"],keep:1,
+ing:[["reis",1],["eier",1],["karotte",1],["zwiebel",1],["soja",1],["erbsen",1,1],["oel",1]],prep:["Am besten gekochter Reis vom Vortag","Karotte und Zwiebel fein würfeln","3 Eier verquirlen"],
+st:[["Karotte und Zwiebel in heißem Öl anbraten.",4,"Bissfest","höchste Stufe","🥕"],["Reis dazu und scharf braten.",5,"Körner knistern","höchste Stufe","🍚"],["Eier an den Rand gießen, stocken lassen, alles mischen, Sojasoße drüber.",3,"Ei in Fetzen","Stufe 5","🥚"]],tip:"Perfekt für übrigen Reis."},
+{id:"sauerkraut",n:"Würstchen, Sauerkraut & Püree",e:"🌭",p:4,min:35,t:["oma","deftig","guenstig"],keep:2,
+ing:[["bockwurst",1],["sauerkraut",1],["kartoffel",1],["milch",1],["butter",1],["zwiebel",1]],prep:["1 kg Kartoffeln schälen und vierteln","1 Zwiebel würfeln"],
+st:[["Kartoffeln in Salzwasser kochen.",20,"Weich","Stufe 5","🥔"],["Zwiebel anschwitzen, Sauerkraut und einen Schluck Wasser dazu, köcheln.",15,"Weich","Stufe 2","🥬"],["Würstchen in heißem Wasser ziehen lassen.",8,"Heiß","Stufe 2","🌭"],["Kartoffeln mit Butter und Milch stampfen.",3,"Cremig","aus","🧈"]],tip:"Senf dazu ist Pflicht."},
+{id:"kartoffellauch",n:"Kartoffel-Lauch-Suppe",e:"🥣",p:5,min:35,t:["guenstig","topf"],keep:3,
+ing:[["kartoffel",1],["lauch",2],["zwiebel",1],["bruehe",1],["sahne",1],["speck",1,1],["oel",1]],prep:["800 g Kartoffeln würfeln","Lauch waschen, in Ringe","Zwiebel würfeln"],
+st:[["Zwiebel und Lauch (und Speck) anschwitzen.",5,"Lauch weich","Stufe 4","🥬"],["Kartoffeln, 1,2 l Wasser und 2 TL Brühe dazu.",20,"Kartoffeln weich","Stufe 3","🥔"],["Grob stampfen, Sahne dazu, abschmecken.",3,"Sämig","Stufe 1","🥣"]],tip:"Würstchen-Scheiben machen sie zur Hauptmahlzeit."},
+{id:"tomatensuppe",n:"Tomatensuppe",e:"🍅",p:3,min:25,t:["schnell","guenstig","topf"],keep:2,
+ing:[["passiert",2],["zwiebel",1],["knoblauch",1],["tomatenmark",1],["sahne",1],["bruehe",1],["zucker",1],["baguette",1,1],["oel",1]],prep:["Zwiebel und Knoblauch hacken"],
+st:[["Zwiebel und Knoblauch anschwitzen, Tomatenmark kurz rösten.",4,"Dunkelrot","Stufe 4","🧅"],["Passierte Tomaten, 400 ml Wasser, 1 TL Brühe und Prise Zucker dazu.",12,"Leicht eingekocht","Stufe 2","🍅"],["Sahne einrühren, abschmecken.",1,"Samtig orange","aus","🥛"]],tip:"Mit Käse-Toast zum Eintunken."},
+{id:"hackbaellchen",n:"Spaghetti mit Hackbällchen",e:"🍝",p:4,min:40,t:["deftig"],keep:2,
+ing:[["hack",1],["eier",1],["toast",1],["nudeln",1],["passiert",2],["zwiebel",1],["knoblauch",1],["oregano",1],["oel",1]],prep:["1 Scheibe Toast einweichen und ausdrücken","Zwiebel und Knoblauch fein hacken"],
+st:[["Hack, Toast, 1 Ei, halbe Zwiebel, Salz und Pfeffer kneten, kleine Bällchen formen.",8,"Walnussgroß","—","🥩"],["Bällchen rundum anbraten.",8,"Braun","Stufe 5","🔥"],["Rest Zwiebel, Knoblauch, passierte Tomaten und Oregano dazu, köcheln. Nudeln kochen.",15,"Bällchen durch","Stufe 2","🍅"]],tip:"Mit nassen Händen kleben die Bällchen nicht."},
+{id:"bauerntopf",n:"Bauerntopf",e:"🍲",p:6,min:50,t:["oma","deftig","topf"],keep:3,
+ing:[["hack",2],["kartoffel",1],["paprika",1],["zwiebel",1],["passiert",1],["schmand",1],["bruehe",1],["paprikapulver",1],["oel",1]],prep:["1 kg Kartoffeln würfeln","Paprika und Zwiebeln würfeln"],
+st:[["Hack braun braten.",8,"Braun","höchste Stufe","🥩"],["Zwiebeln, Paprika und 2 TL Paprikapulver dazu.",5,"Glasig","Stufe 4","🫑"],["Kartoffeln, passierte Tomaten, 800 ml Wasser und 2 TL Brühe dazu.",25,"Kartoffeln weich","Stufe 2","🥔"],["Schmand unterrühren.",1,"Cremig rot","aus","🥣"]],tip:"Ein-Topf-Wunder für mehrere Tage."},
+{id:"nuggets",n:"Hähnchen-Nuggets selbstgemacht",e:"🍗",p:3,min:30,t:["schnell"],keep:1,
+ing:[["haehnchen",2],["mehl",1],["eier",1],["paniermehl",1],["oel",1],["ketchup",1,1]],prep:["Drei Teller: Mehl / verquirlte Eier / Paniermehl","Hähnchen salzen und pfeffern"],
+st:[["Hähnchen nacheinander in Mehl, Ei und Paniermehl wenden.",8,"Rundum paniert","—","🍞"],["In reichlich Öl von beiden Seiten braten.",10,"Goldbraun","Stufe 5","🍗"],["Auf Küchenpapier abtropfen.",1,"Knusprig","aus","😋"]],tip:"Paprikapulver ins Paniermehl = mehr Geschmack."},
+{id:"kaiserschmarrn",n:"Kaiserschmarrn",e:"🥞",p:2,min:25,t:["guenstig"],keep:0,
+ing:[["mehl",1],["eier",1],["milch",1],["zucker",1],["butter",1],["apfelmus",1,1]],prep:["4 Eier trennen","Eigelb, 150 g Mehl, 250 ml Milch und 1 EL Zucker verrühren, Eiweiß steif schlagen und unterheben"],
+st:[["Butter in die Pfanne, Teig rein, Deckel drauf.",5,"Unten goldbraun","Stufe 3","🥞"],["Vierteln, wenden, mit zwei Gabeln zerreißen.",4,"Fluffige Stücke","Stufe 4","🍴"],["Mit Zucker karamellisieren, mit Apfelmus servieren.",2,"Leicht glänzend","Stufe 4","🍏"]],tip:"Ohne Rosinen ist völlig okay 😄"},
+{id:"omagulasch",n:"Omas Gulasch",e:"🥘",p:4,min:110,t:["oma","deftig","topf"],keep:3,
+ing:[["gulasch",2],["zwiebel",1],["paprika",1,1],["tomatenmark",1],["bruehe",1],["paprikapulver",1],["nudeln",1],["oel",1]],prep:["4–5 Zwiebeln in Streifen (ja, so viele!)"],
+st:[["Fleisch in 2 Ladungen im heißen Öl scharf anbraten, rausnehmen.",10,"Braun","höchste Stufe","🥩"],["Zwiebeln braun schmoren, 2 EL Tomatenmark und 2 EL Paprikapulver kurz mit.",10,"Zwiebeln dunkel und weich","Stufe 4","🧅"],["Fleisch zurück, 600 ml Wasser + 2 TL Brühe, Deckel drauf.",90,"Fleisch zerfällt","Stufe 1–2","⏲️"],["Abschmecken, mit Nudeln oder Kartoffeln.",0,"Dunkel und sämig","aus","😋"]],tip:"Je länger es schmort, desto besser."},
+{id:"spaetzlehack",n:"Spätzle-Hack-Pfanne mit Lauch",e:"🍜",p:4,min:30,t:["deftig","schnell","topf"],keep:2,
+ing:[["spaetzle",2],["hack",1],["lauch",2],["zwiebel",1],["sahne",1],["streukaese",1],["bruehe",1],["oel",1]],prep:["Lauch längs halbieren, waschen, in Ringe","1 Zwiebel würfeln"],
+st:[["Hack im heißen Öl braun und krümelig braten.",7,"Braun","höchste Stufe","🥩"],["Zwiebel und Lauch dazu, bis der Lauch zusammenfällt.",5,"Lauch weich","Stufe 4","🥬"],["Sahne, 1 TL Brühe und Spätzle dazu, unterheben und heiß werden lassen.",5,"Spätzle heiß und cremig","Stufe 3","🍜"],["Käse drüber, Deckel drauf, schmelzen lassen.",2,"Käse geschmolzen","aus","🧀"]],tip:"Schmeckt wie Käsespätzle in deftig."}
+);
+
+/* ---------- Neue Rezepte (Mengen in g/Stk) ---------- */
+R.push(
+{id:"lasagne",g:1,n:"Lasagne",e:"🍝",p:6,min:75,t:["it","auflauf","deftig"],need:["ofen","form"],keep:3,
+ing:[["hack",500],["lasagneplatten",250],["passiert",500],["zwiebel",1],["knoblauch",2],["tomatenmark",2],["milch",500],["butter",40],["mehl",40],["streukaese",200],["muskat",0],["oregano",0],["oel",0]],
+prep:["1 Zwiebel und Knoblauch fein würfeln"],
+st:[["Hack mit Zwiebel und Knoblauch braun braten, Tomatenmark kurz rösten, passierte Tomaten und Oregano dazu, 10 Minuten köcheln.",15,"Dicke Hacksoße","Stufe 4 → 2","🥩"],["Helle Soße: Butter schmelzen, Mehl einrühren, Milch nach und nach mit dem Schneebesen einrühren, aufkochen, Salz und Muskat.",8,"Glatt, ohne Klümpchen","Stufe 3","🥛"],["Ofen auf 180 °C. In die Form schichten: Hacksoße, Platten, helle Soße – dreimal. Oben Käse.",10,"Form voll, Käse oben","—","🧀"],["Backen, dann 10 Minuten ruhen lassen.",40,"Goldbraun und blubbernd","180 °C","🔥"]],tip:"Nach dem Ruhen lässt sie sich viel sauberer schneiden."},
+{id:"gratin",g:1,n:"Kartoffelgratin",e:"🥔",p:4,min:60,t:["de","auflauf","veggie"],need:["ofen","form"],keep:2,
+ing:[["kartoffel",1000],["sahne",400],["milch",200],["knoblauch",2],["streukaese",150],["muskat",0],["butter",10]],prep:["Kartoffeln schälen und in dünne Scheiben hobeln","Form mit Butter einfetten"],
+st:[["Ofen auf 180 °C. Sahne, Milch, gepressten Knoblauch, Salz, Pfeffer und Muskat verrühren.",3,"Gut gewürzt","—","🥛"],["Kartoffeln dachziegelartig in die Form, Sahne drüber, Käse drauf.",5,"Kartoffeln fast bedeckt","—","🥔"],["Backen.",50,"Goldbraun, Kartoffeln weich","180 °C","🔥"]],tip:"Passt super zu Steak oder Hähnchen – oder einfach mit Salat."},
+{id:"brokkoliauflauf",g:1,n:"Nudel-Brokkoli-Auflauf",e:"🥦",p:4,min:45,t:["de","auflauf"],need:["ofen","form"],keep:2,
+ing:[["nudeln",400],["brokkoli",750],["sahne",200],["schmelzkaese",200],["schinken",200,1],["streukaese",150],["muskat",0]],prep:["Schinken würfeln"],
+st:[["Ofen auf 200 °C. Nudeln kochen, in den letzten 4 Minuten den Brokkoli mitkochen, abgießen.",10,"Bissfest","höchste Stufe","🍝"],["Sahne mit Schmelzkäse im Topf schmelzen, Salz, Pfeffer, Muskat.",4,"Cremig","Stufe 2","🧀"],["Alles mit Schinken in die Form, Soße drüber, Käse drauf, backen.",20,"Goldbraun","200 °C","🔥"]],tip:"Ohne Schinken ist er vegetarisch."},
+{id:"gebratenenudeln",g:1,n:"Gebratene Nudeln",e:"🍜",p:3,min:25,t:["asia","schnell"],keep:1,
+ing:[["mienudeln",250],["eier",3],["karotte",2],["paprika",1],["fruehlingszwiebel",1],["knoblauch",2],["soja",0],["haehnchen",400,1],["oel",0]],prep:["Karotten und Paprika in feine Streifen","Frühlingszwiebeln in Ringe","Knoblauch hacken"],
+st:[["Mie-Nudeln nach Packung einweichen oder kochen, abgießen.",5,"Weich","Stufe 6","🍜"],["Hähnchen (optional) in heißem Öl scharf anbraten, Gemüse und Knoblauch dazu.",6,"Gemüse bissfest","höchste Stufe","🥕"],["Eier in die Pfanne, kurz stocken lassen, Nudeln dazu, mit 4–5 EL Sojasoße scharf braten.",4,"Nudeln leicht knusprig","höchste Stufe","🥢"],["Frühlingszwiebeln drüber.",0,"Wie vom Asia-Imbiss","aus","😋"]],tip:"Pfanne richtig heiß – das macht den Wok-Geschmack."},
+{id:"burrito",g:1,n:"Burrito-Wraps",e:"🌯",p:3,min:30,t:["mex"],keep:1,
+ing:[["wraps",6],["rinderhack",500],["kidney",1],["mais",1],["reis",160],["passiert",250],["streukaese",150],["zwiebel",1],["kreuzkuemmel",0],["chili",0],["oel",0]],prep:["Zwiebel würfeln","Bohnen und Mais abgießen"],
+st:[["Reis aufsetzen (1 : 2 mit Wasser, Deckel, kleinste Stufe).",15,"Weich","Stufe 1","🍚"],["Hack mit Zwiebel braun braten, 1 TL Kreuzkümmel und Chili dazu.",8,"Braun","höchste Stufe","🥩"],["Passierte Tomaten, Bohnen, Mais dazu, 5 Minuten köcheln.",5,"Dick","Stufe 3","🫘"],["Wraps warm machen, mit Reis, Füllung und Käse belegen, einrollen.",5,"Fest gerollt","—","🌯"]],tip:"In der Pfanne kurz anbraten = knuspriger Burrito."},
+{id:"quesadillas",g:1,n:"Quesadillas",e:"🧀",p:2,min:15,t:["mex","schnell","veggie"],keep:0,
+ing:[["wraps",4],["streukaese",200],["mais",1],["paprika",1],["kidney",1,1]],prep:["Paprika klein würfeln","Mais abgießen"],
+st:[["Wrap in die trockene Pfanne, eine Hälfte mit Käse, Mais und Paprika belegen, zuklappen.",2,"Gefüllt","Stufe 4","🌮"],["Je Seite 2–3 Minuten braten, bis der Käse schmilzt.",6,"Goldbraun, Käse zieht Fäden","Stufe 4","🧀"],["In Ecken schneiden, mit Salsa oder Schmand dippen.",0,"Knusprig","aus","😋"]],tip:"Reste von Hack oder Hähnchen passen perfekt rein."},
+{id:"chilisin",g:1,n:"Chili sin Carne",e:"🌶️",p:5,min:40,t:["mex","suppe","veggie"],keep:3,
+ing:[["kidney",2],["mais",1],["passiert",500],["paprika",2],["zwiebel",1],["knoblauch",2],["tomatenmark",2],["reis",320],["kreuzkuemmel",0],["chili",0],["paprikapulver",0],["oel",0]],prep:["Paprika und Zwiebel würfeln","Knoblauch hacken","Bohnen abspülen"],
+st:[["Zwiebel, Paprika, Knoblauch anbraten, Tomatenmark und Gewürze kurz rösten.",6,"Duftet","Stufe 4","🌶️"],["Passierte Tomaten, 300 ml Wasser, Bohnen, Mais dazu, köcheln.",20,"Dick und würzig","Stufe 2","🫘"],["Reis kochen (1 : 2, Deckel, kleinste Stufe).",15,"Weich","Stufe 1","🍚"]],tip:"Ein Stück Zartbitterschokolade macht's richtig rund."},
+{id:"brokkolisuppe",g:1,n:"Brokkoli-Cremesuppe",e:"🥣",p:4,min:30,t:["suppe","veggie","de"],keep:3,
+ing:[["brokkoli",750],["kartoffel",300],["zwiebel",1],["bruehe",0],["sahne",200],["schmelzkaese",100,1],["muskat",0],["oel",0]],prep:["Kartoffeln würfeln","Zwiebel würfeln"],
+st:[["Zwiebel anschwitzen, Kartoffeln und Brokkoli dazu, 1 l Wasser + 2 TL Brühe.",15,"Alles weich","Stufe 3","🥦"],["Pürieren (oder kräftig stampfen), Sahne und Schmelzkäse rein, mit Muskat abschmecken.",4,"Samtig grün","Stufe 1","🥣"]],tip:"Croutons aus altem Toast drüber."},
+{id:"kuerbissuppe",g:1,n:"Kürbissuppe",e:"🎃",p:4,min:35,t:["suppe","veggie"],keep:3,
+ing:[["kuerbis",1],["kartoffel",250],["karotte",2],["zwiebel",1],["bruehe",0],["kokosmilch",400,1],["curry",0],["oel",0]],prep:["Hokkaido mit Schale würfeln (Kerne raus)","Kartoffel, Karotten, Zwiebel würfeln"],
+st:[["Zwiebel anschwitzen, 1 TL Curry kurz mit, Gemüse dazu.",5,"Duftet","Stufe 4","🧅"],["1 l Wasser + 2 TL Brühe, köcheln.",20,"Kürbis ganz weich","Stufe 3","🎃"],["Pürieren, Kokosmilch einrühren, abschmecken.",3,"Orange und cremig","Stufe 1","🥣"]],tip:"Hokkaido muss man nicht schälen!"},
+{id:"minestrone",g:1,n:"Minestrone",e:"🍲",p:5,min:40,t:["it","suppe","veggie"],keep:3,
+ing:[["karotte",2],["zucchini",1],["lauch",1],["kartoffel",250],["dosentomate",400],["nudeln",100],["kidney",1,1],["bruehe",0],["streukaese",50,1],["oel",0]],prep:["Alles Gemüse klein würfeln"],
+st:[["Karotten, Lauch, Kartoffeln in Öl anschwitzen.",5,"Glänzt","Stufe 4","🥕"],["Tomaten, 1,3 l Wasser, 3 TL Brühe dazu.",15,"Kartoffeln fast weich","Stufe 3","🍅"],["Zucchini, Nudeln (und Bohnen) dazu.",10,"Nudeln gar","Stufe 3","🍝"]],tip:"Mit Käse drüber und Brot dazu."},
+{id:"linsensuppe",g:1,n:"Linsensuppe mit Würstchen",e:"🥣",p:5,min:45,t:["de","suppe"],keep:3,
+ing:[["linsen",500],["kartoffel",400],["karotte",2],["zwiebel",1],["bockwurst",500,1],["bruehe",0],["essig",0],["majoran",0],["oel",0]],prep:["Kartoffeln, Karotten, Zwiebel würfeln","Würstchen in Scheiben"],
+st:[["Zwiebel anschwitzen, Gemüse und Linsen dazu, 1,5 l Wasser + 3 TL Brühe.",30,"Linsen weich","Stufe 2","🥣"],["Würstchen rein und ziehen lassen, mit Essig, Majoran, Salz abschmecken.",5,"Säuerlich-würzig","Stufe 1","🌭"]],tip:"Der Schuss Essig ist das Oma-Geheimnis."},
+{id:"griessbrei",g:1,n:"Grießbrei",e:"🥣",p:2,min:15,t:["suess","veggie","schnell"],keep:1,
+ing:[["griess",100],["milch",750],["zucker",0],["butter",10],["zimt",0],["apfelmus",1,1]],prep:[],
+st:[["Milch mit 2 EL Zucker, Butter und Prise Salz aufkochen.",4,"Kocht","Stufe 5","🥛"],["Grieß einrieseln lassen, ständig rühren, 3 Minuten quellen lassen.",4,"Dick und cremig","Stufe 1","🥣"],["Mit Zimt-Zucker oder Apfelmus.",0,"Kindheit pur","aus","😋"]],tip:"Ständig rühren, sonst klumpt's."},
+{id:"schupfsauerkraut",g:1,n:"Schupfnudeln mit Sauerkraut & Speck",e:"🥖",p:3,min:25,t:["de","schnell"],keep:2,
+ing:[["schupfnudeln",500],["sauerkraut",1],["speck",200],["zwiebel",1],["kuemmel",0],["oel",0]],prep:["Zwiebel in Streifen"],
+st:[["Speck in der Pfanne knusprig braten, Zwiebel dazu.",6,"Speck knusprig","Stufe 5","🥓"],["Schupfnudeln dazu und goldbraun braten.",8,"Goldbraun","Stufe 5","🥖"],["Sauerkraut (abgetropft) und Prise Kümmel dazu, 5 Minuten mitbraten.",5,"Alles heiß","Stufe 4","🥬"]],tip:"Ein Klecks Schmand obendrauf."},
+{id:"pizzawraps",g:1,n:"Pizza-Wraps",e:"🍕",p:2,min:15,t:["it","schnell"],need:["ofen"],keep:0,
+ing:[["wraps",4],["passiert",250],["salami",80],["mozzarella",125],["streukaese",100,1],["oregano",0]],prep:["Mozzarella in Scheiben"],
+st:[["Ofen auf 220 °C. Wraps aufs Blech, dünn Tomate drauf, salzen, Oregano.",3,"Rot bestrichen","220 °C","🍅"],["Salami und Mozzarella drauf, backen.",8,"Knuspriger Rand","220 °C","🍕"]],tip:"Dünne Pizza in 10 Minuten."},
+{id:"bifteki",g:1,n:"Bifteki mit Tzatziki & Reis",e:"🧆",p:4,min:40,t:["gr"],keep:2,
+ing:[["hack",500],["feta",200],["zwiebel",1],["eier",1],["toast",2],["joghurt",500],["gurke",1],["knoblauch",3],["reis",320],["oregano",0],["oel",0]],prep:["Toast einweichen und ausdrücken","Zwiebel fein würfeln","Tzatziki: Gurke raspeln, ausdrücken, mit Joghurt, Knoblauch, Salz"],
+st:[["Reis aufsetzen (1 : 2, Deckel, kleinste Stufe).",15,"Weich","Stufe 1","🍚"],["Hack, Ei, Toast, Zwiebel, Oregano, Salz, Pfeffer kneten. 8 Frikadellen formen, je ein Stück Feta rein und gut verschließen.",8,"Feta ganz eingepackt","—","🧆"],["Je Seite 5 Minuten braten.",12,"Braun, Feta schmilzt innen","Stufe 4","🔥"]],tip:"Wie beim Griechen – nur günstiger."},
+{id:"couscouspfanne",g:1,n:"Hähnchen-Gemüse-Couscous",e:"🌾",p:4,min:25,t:["gr","schnell"],keep:2,
+ing:[["haehnchenbrust",500],["zucchini",1],["paprika",2],["couscous",250],["bruehe",0],["kreuzkuemmel",0],["paprikapulver",0],["joghurt",250,1],["oel",0]],prep:["Hähnchen, Zucchini, Paprika würfeln"],
+st:[["Couscous mit 250 ml kochender Brühe übergießen, Deckel drauf, quellen lassen.",5,"Locker","—","🌾"],["Hähnchen scharf anbraten, mit Kreuzkümmel und Paprikapulver würzen.",7,"Goldbraun","höchste Stufe","🍗"],["Gemüse dazu, braten, Couscous untermischen.",6,"Bunt und locker","Stufe 4","🫑"]],tip:"Mit einem Klecks Joghurt servieren."},
+{id:"kichererbsencurry",g:1,n:"Kichererbsen-Curry",e:"🍛",p:4,min:30,t:["asia","veggie"],keep:3,
+ing:[["kichererbsen",2],["kokosmilch",400],["dosentomate",400],["zwiebel",1],["knoblauch",2],["curry",0],["reis",320],["rahmspinat",375,1],["oel",0]],prep:["Zwiebel und Knoblauch hacken","Kichererbsen abspülen"],
+st:[["Reis aufsetzen (1 : 2, Deckel, kleinste Stufe).",15,"Weich","Stufe 1","🍚"],["Zwiebel und Knoblauch anschwitzen, 2 TL Curry kurz rösten.",4,"Duftet","Stufe 4","🟨"],["Tomaten, Kokosmilch, Kichererbsen (und Spinat) dazu, salzen, köcheln.",15,"Cremig","Stufe 2","🥥"]],tip:"Super günstig und richtig sättigend."},
+{id:"lachsnudeln",g:1,n:"Lachs-Spinat-Nudeln",e:"🐟",p:3,min:25,t:["it","fisch"],keep:1,
+ing:[["bandnudeln",500],["lachs",250],["rahmspinat",375],["sahne",200],["zitrone",0.5],["knoblauch",1],["oel",0]],prep:["Lachs auftauen und würfeln","Knoblauch hacken"],
+st:[["Nudeln kochen.",10,"Bissfest","höchste Stufe","🍝"],["Knoblauch kurz anschwitzen, Rahmspinat und Sahne dazu, aufkochen.",6,"Grün und cremig","Stufe 3","🥬"],["Lachswürfel rein und 4 Minuten ziehen lassen, Zitrone, Salz, Pfeffer.",4,"Lachs rosa-zart","Stufe 2","🐟"]],tip:"Lachs nur ziehen lassen, nicht kochen – bleibt saftig."},
+{id:"frikassee",g:1,n:"Hühnerfrikassee mit Reis",e:"🍗",p:4,min:40,t:["de"],keep:2,
+ing:[["haehnchenbrust",600],["erbsenmoehren",300],["pilze",200],["butter",40],["mehl",40],["bruehe",0],["sahne",200],["zitrone",0.5],["reis",320]],prep:["Hähnchen in Würfel","Pilze vierteln"],
+st:[["Reis aufsetzen (1 : 2, Deckel, kleinste Stufe).",15,"Weich","Stufe 1","🍚"],["Hähnchen in 800 ml Wasser mit 2 TL Brühe 10 Minuten garziehen lassen, rausnehmen, Brühe aufheben.",12,"Durch","Stufe 2","🍗"],["Butter schmelzen, Mehl einrühren, mit der Brühe ablöschen, glatt rühren. Sahne, Gemüse, Pilze dazu.",10,"Hell und sämig","Stufe 3","🥛"],["Fleisch zurück, mit Zitrone, Salz, Pfeffer abschmecken.",2,"Wie bei Oma","Stufe 1","🍋"]],tip:"Ein Spritzer Zitrone ist das Geheimnis."},
+{id:"bauernsalat",g:1,n:"Griechischer Bauernsalat",e:"🥗",p:2,min:15,t:["gr","veggie","schnell"],keep:0,
+ing:[["tomate",4],["gurke",1],["feta",200],["zwiebel",0.5],["paprika",1],["oregano",0],["essig",0],["oel",0],["baguette",1,1]],prep:["Alles grob würfeln, Zwiebel in Ringe"],
+st:[["Gemüse mischen, Feta drauf, mit Öl, Essig, Salz, Pfeffer und Oregano anmachen.",5,"Bunt","—","🥗"],["Mit Brot servieren.",0,"Wie im Urlaub","—","🥖"]],tip:"Oliven dazu, wenn du welche hast."},
+{id:"ofengemuese",g:1,n:"Ofengemüse mit Feta",e:"🫑",p:3,min:45,t:["veggie","gr"],need:["ofen"],keep:2,
+ing:[["kartoffel",600],["zucchini",1],["paprika",2],["zwiebel",1],["feta",200],["knoblauch",2],["rosmarin",0],["oel",0]],prep:["Kartoffeln in Spalten","Gemüse grob würfeln"],
+st:[["Ofen auf 200 °C. Alles mit Öl, Salz, Knoblauch aufs Blech.",5,"Gut gemischt","200 °C","🫑"],["Backen, nach 20 Minuten wenden.",35,"Ränder gebräunt","200 °C","🔥"],["Feta drüberbröseln und 5 Minuten weiterbacken.",5,"Feta leicht gebräunt","200 °C","🧀"]],tip:"Mit Tzatziki oder Kräuterquark dippen."},
+{id:"kartoffelnquark",g:1,n:"Pellkartoffeln mit Kräuterquark",e:"🥔",p:3,min:30,t:["de","veggie","guenstig"],keep:1,
+ing:[["kartoffel",1000],["quark",500],["kraeuter",25],["zwiebel",0.5],["milch",50],["oel",0]],prep:["Kartoffeln waschen","Zwiebel fein würfeln"],
+st:[["Kartoffeln mit Schale in Salzwasser kochen.",22,"Gabel rutscht rein","Stufe 5","🥔"],["Quark mit Milch glatt rühren, Kräuter, Zwiebel, Salz, Pfeffer rein.",4,"Cremig","—","🥣"],["Mit einem Schuss Öl servieren.",0,"Einfach & ehrlich","aus","😋"]],tip:"Leinöl drüber ist der Klassiker aus dem Osten."}
+);
+/* alte Rezepte (Packungen) in echte Mengen umrechnen */
+R.forEach(r=>{if(r.g)return;r.ing=r.ing.map(([id,n,o])=>{if(basic(id))return [id,0,o?1:0];const a=PER[id]!=null?PER[id]*r.p:n*size(id);return [id,rnd(id,a),o?1:0]})});
+const CU={bolo:"it",kaeselauch:"de suppe",gyros:"gr",chili:"mex suppe",wurstgulasch:"de",hackreis:"de",frika:"de",schenkel:"de",haehnchenrahm:"de",kaesspaetzle:"de veggie",bratkartoffeln:"de",tomatennudeln:"it veggie",kartoffelsuppe:"de suppe",wikinger:"de suppe",ruehrei:"de veggie",pfannkuchen:"suess veggie",haehnchenreis:"de",ofenkartoffel:"de veggie",kartoffelsalat:"de",topfauflauf:"it auflauf",gulaschsuppe:"de suppe",carbonara:"it",nudelauflauf:"it auflauf",kartoffelhack:"de",gefuelltepaprika:"de",senfeier:"de veggie",strammermax:"de",nudelsuppe:"de suppe",kartoffelpuffer:"de veggie suess",armeritter:"suess veggie",milchreis:"suess veggie",shakshuka:"gr veggie",aglio:"it veggie",pizzatoast:"it",bauernfruehstueck:"de",curry:"asia",tortellini:"it",gnocchipfanne:"it",gyroswraps:"gr",nudelsalat:"de",bratreis:"asia veggie",sauerkraut:"de",kartoffellauch:"de suppe",tomatensuppe:"it suppe veggie",hackbaellchen:"it",bauerntopf:"de suppe",nuggets:"de",kaiserschmarrn:"suess veggie",omagulasch:"de",spaetzlehack:"de"};
+R.forEach(r=>{const x=(CU[r.id]||"").split(" ").filter(Boolean);if(r.t.includes("oma"))x.push("de");if(r.ing.some(([i])=>["lachs","seelachs","fischstaebchen","thunfisch"].includes(i)))x.push("fisch");r.t=[...new Set([...r.t,...x])]});
+
+/* ---------- Baukasten v2 ---------- */
+const ZW=["Zwiebeln würfeln und im großen Topf (mit etwas Öl, falls er leer ist) glasig braten. Braune Reste vom Boden abkratzen.",4,"Zwiebeln glasig","Stufe 4","🧅"];
+const KN=["Knoblauch dazu, nur kurz mitbraten.",1,"Duftet, wird nicht braun","Stufe 4","🧄"];
+const FIN=["Abschmecken mit Salz und Pfeffer – fertig!",0,"Guten Appetit","aus","😋"];
+const P1=["Pilze zuerst im heißen Öl scharf anbraten, dann raus auf einen Teller.",5,"Pilze goldbraun","höchste Stufe","🍄"];
+const P2=["Pilze zurück in den Topf.",0,"Alles vereint","Stufe 2","🍄"];
+const KB=["Kartoffeln schälen, vierteln und in Salzwasser kochen.",20,"Gabel rutscht leicht rein","Stufe 6 → 4","🥔"];
+const OVN=["Ofen auf 200 °C (Umluft 180 °C) vorheizen.",0,"Ofen an","200 °C","🔥"];
+const TMR=["1–2 EL Tomatenmark einrühren und kurz mitrösten.",2,"Etwas dunkler","Stufe 4","🍅"];
+const RAHM=["Sahne, 1 TL Brühe und einen Schluck Wasser dazu, offen einkochen. Pfeffern.",8,"Sämig, überzieht den Löffel","Stufe 3","🥛"];
+const BRS=["Bratensoße nach Packung mit kaltem Wasser anrühren, in den Topf, aufkochen.",5,"Dunkel und glänzend","Stufe 3","🟫"];
+const REIS=["Reis aufsetzen: 1 Tasse Reis + 2 Tassen Wasser + Salz. Aufkochen, Deckel drauf, kleinste Stufe.",15,"Wasser weg, Reis weich","Stufe 1","🍚"];
+const NUD=["Nudelwasser aufsetzen, kräftig salzen, Nudeln nach Packung kochen.",10,"Bissfest","höchste Stufe","🍝"];
+const ARTS=[["huhn","🐔 Huhn"],["pute","🦃 Pute"],["schwein","🐷 Schwein"],["rind","🐮 Rind"],["kalb","🐄 Kalb"],["hack","🥩 Hack"],["wurst","🌭 Wurst"],["fisch","🐟 Fisch"],["ohne","🥚 Ohne Fleisch"]];
+const ARTKW={huhn:"hähnchen huhn chicken geflügel",pute:"pute truthahn geflügel",schwein:"schwein",rind:"rind beef",kalb:"kalb",hack:"hack hackfleisch",wurst:"wurst würstchen",fisch:"fisch",ohne:"vegetarisch veggie ohne fleisch"};
+const ARTFAM={huhn:["hell","exo","tomate","kalt"],pute:["hell","exo","tomate"],schwein:["braun","hell","tomate","kalt","pur"],rind:["braun","tomate","kalt","pur"],kalb:["hell","braun"],hack:["tomate","hell","exo","braun"],wurst:["braun","pur","tomate","exo"],fisch:["hell","kalt","pur"],ohne:["tomate","hell","exo","kalt","pur"]};
+function mSteps(m){const n=m.n,e=m.e,t=m.min;switch(m.m){
+ case "kurz":return [[1,[n+" trocken tupfen, salzen und pfeffern. Im heißen Öl je Seite "+Math.max(2,Math.round(t/2))+" Minuten braten, rausnehmen und warm stellen (Teller mit Alufolie). Den Bratensatz für die Soße im Topf lassen.",t,"Außen gebräunt, innen saftig","Stufe 5–6",e]]];
+ case "paniert":return [[0.7,[n+" flach klopfen, salzen, pfeffern und nacheinander in Mehl, verquirltem Ei und Paniermehl wenden.",8,"Rundum paniert","—","🍞"]],[4.6,["Reichlich Öl in einer Pfanne heiß machen, "+n+" je Seite 3–4 Minuten goldbraun braten. Auf Küchenpapier abtropfen.",t,"Goldbraun und knusprig","Stufe 5",e]]];
+ case "geschn":return [[1,[n+" in 2 Ladungen im heißen Öl rundum scharf anbraten"+(m.id==="sgyros"?" – erst den Saft verkochen lassen, dann brät es":"")+". Salzen, rausnehmen.",t,"Rundum gebräunt","höchste Stufe",e]],[4.8,[n+" zurück in die Soße und 4 Minuten ziehen lassen.",4,"Fleisch durch, nicht rosa","Stufe 2",e]]];
+ case "kruemel":return [[1,["Großen Topf mit Öl richtig heiß machen. "+n+" rein, erst liegen lassen, dann krümelig braten. Salz, Pfeffer.",7,"Braun und krümelig, nicht grau","höchste Stufe",e]]];
+ case "schmor":return [[1,[n+" in 2 Ladungen im heißen Öl scharf anbraten, rausnehmen.",10,"Rundum braun","höchste Stufe",e]],[3.2,[n+" zurück in den Topf, mit Wasser knapp bedecken, Deckel drauf und schmoren lassen. Ab und zu umrühren, bei Bedarf Wasser nachgießen.",t,"Fleisch zart, zerfällt fast","Stufe 1–2","⏲️"]]];
+ case "ofen":return [[0.2,OVN],[0.3,[n+" "+(m.ofen||"mit Öl, Salz und Paprikapulver einreiben, aufs Blech mit Backpapier legen und in den Ofen.")+" Zwischendurch einmal wenden.",t,"Knusprig und durch","200 °C",e]]];
+ case "fisch":return [[4.4,[n+" (aufgetaut) trocken tupfen, salzen, in einer Pfanne mit Öl je Seite 3–4 Minuten braten. Spritzer Zitrone drüber.",t,"Zart, nicht trocken","Stufe 4",e]]];
+ case "pfanne":return [[4.4,[n+" in einer Pfanne mit etwas Öl rundum braun braten.",t,"Rundum knusprig","Stufe 4–5",e]]];
+ case "brueh":return [[4.5,[n+" in heißem, nicht kochendem Wasser 8 Minuten ziehen lassen.",8,"Heiß, nicht geplatzt","Stufe 2",e]]];
+ case "scheiben":return [[1,[n+": Würstchen in Scheiben im Öl leicht braun braten.",5,"Ränder gebräunt","Stufe 5",e]]];
+ case "baellchen":return [[0.8,["Hack mit 1 Ei, eingeweichtem Toast, Salz und Pfeffer kneten, walnussgroße Bällchen formen.",8,"Gleichmäßige Bällchen","—","🧆"]],[1,["Bällchen im heißen Öl rundum anbraten, rausnehmen.",8,"Rundum braun","Stufe 5","🔥"]],[4.8,["Bällchen zurück in die Soße und 8 Minuten ziehen lassen.",8,"Innen durch","Stufe 2","🧆"]]];
+ case "frikaself":return [[0.8,["Hack mit 1 Ei, eingeweichtem Toast, fein gewürfelter Zwiebel, 1 TL Senf, Salz und Pfeffer kneten. 8 flache Frikadellen formen.",8,"Gleichmäßig flach","—","🍔"]],[4.3,["Frikadellen in einer Pfanne mit Öl je Seite 5–6 Minuten braten.",12,"Außen braun, innen durch","Stufe 4","🍔"]]];
+ case "mix":return [[3.8,[n+" abtropfen lassen und in die Soße rühren.",2,"Gut verteilt","Stufe 2",e]]];
+ case "egg":return [[0.5,["Eier 8 Minuten kochen, kalt abschrecken, pellen, halbieren.",8,"Hart gekocht","Stufe 6","🥚"]],[4.8,["Eier in die Soße legen und warm werden lassen.",2,"Warm","Stufe 1","🥚"]]];
+ case "spiegelei":return [[4.7,["Spiegeleier in einer Pfanne mit etwas Butter braten, salzen.",5,"Eiweiß fest, Eigelb flüssig","Stufe 4","🍳"]]];
+ case "halloumi":return [[4.4,["Halloumi in Scheiben ohne Öl je Seite 2–3 Minuten goldbraun braten.",6,"Goldene Streifen","Stufe 5","🧀"]]];
+ case "tofu":return [[1,["Tofu würfeln, trocken tupfen, in 1 EL Stärke wenden und in Öl rundum knusprig braten, rausnehmen.",10,"Knusprig goldbraun","Stufe 5","⬜"]],[4.8,["Tofu zurück in die Soße schwenken.",1,"Glänzend überzogen","Stufe 2","⬜"]]];
+ default:return [];}}
+const PAN=[["mehl",60],["eier",2],["paniermehl",120]];
+function M_(id,a,n,e,i,m,min,best,sides,veg,x){const o={id,a,n,e,i:m==="paniert"?[...i,...PAN]:i,m,min,best:best.split(" "),sides:sides.split(" "),veg:veg.split(" ")};Object.assign(o,x||{});o.st=mSteps(o).concat(o.xst||[]);o.k=(n+" "+ARTKW[a]+" "+(o.kw||"")).toLowerCase();if(m==="ofen")o.need="ofen";return o}
+const BK={main:[
+M_("hbrust","huhn","Hähnchenbrust","🍗",[["haehnchenbrust",600]],"kurz",12,"rahm pilzrahm zitrone kraeutersahne currysahne tomatensahne teriyaki","reis bandnudeln couscous salzkart","brokkoli zucchini paprika bohnen"),
+M_("hgeschn","huhn","Hähnchen-Geschnetzeltes","🍗",[["haehnchen",800]],"geschn",8,"pilzrahm rahm currysahne currykokos suesssauer paprikasosse knobi","reis spaetzle bandnudeln","paprika pilze brokkoli erbsen",{kw:"geschnetzeltes"}),
+M_("hschenkel","huhn","Hähnchenschenkel","🍗",[["schenkel",1100]],"ofen",45,"bbq knobidip tzatziki zwiebelsosse currykokos","spalten pommes reis kartsalat","krautsalat gruenersalat mais"),
+M_("hminuten","huhn","Hähnchen-Minutenschnitzel","🍗",[["minutenschnitzel",600]],"kurz",6,"rahm kraeutersahne zitrone pilzrahm tomatensahne","kroketten reis bandnudeln","erbsenmoehren brokkoli",{kw:"schnitzel"}),
+M_("wings","huhn","Chicken Wings","🍗",[["fluegel",1000]],"ofen",40,"bbq teriyaki knobidip suesssauer","pommes spalten reis","krautsalat mais"),
+M_("hpaniert","huhn","Hähnchen paniert","🍗",[["haehnchenbrust",600]],"paniert",10,"currysosse remoulade kraeuterquark ohne rahm","pommes kartsalat reis","gurkensalat krautsalat",{kw:"nuggets schnitzel"}),
+M_("pministeak","pute","Puten-Ministeaks","🦃",[["puteministeak",800]],"kurz",8,"pilzrahm rahm kraeutersahne currysahne zitrone pfeffer","spaetzle reis kroketten","bohnen brokkoli erbsenmoehren"),
+M_("pgeschn","pute","Puten-Geschnetzeltes","🦃",[["putengeschn",800]],"geschn",8,"pilzrahm rahm currykokos currysahne suesssauer paprikasosse","reis spaetzle roesti","paprika pilze zucchini",{kw:"geschnetzeltes"}),
+M_("pschnitzel","pute","Putenschnitzel paniert","🦃",[["putenschnitzel",800]],"paniert",8,"rahm jaeger paprikasosse zitrone","kroketten pommes kartsalat","bohnen gurkensalat",{kw:"schnitzel"}),
+M_("sschnitzel","schwein","Schweineschnitzel paniert","🐷",[["schweineschnitzel",600]],"paniert",8,"jaeger paprikasosse rahm pfeffer ohne","pommes bratkart kartsalat kroketten","gurkensalat erbsenmoehren gruenersalat",{kw:"schnitzel"}),
+M_("snatur","schwein","Schnitzel natur","🐷",[["schweineschnitzel",600]],"kurz",8,"rahm pilzrahm pfeffer jaeger zwiebelsosse","spaetzle bratkart kroketten","erbsenmoehren bohnen",{kw:"schnitzel"}),
+M_("kotelett","schwein","Kotelett","🐷",[["kotelett",800]],"kurz",12,"zwiebelsosse braten pfeffer jaeger","bratkart pueree salzkart","bohnen rosenkohl sauerkraut"),
+M_("sgyros","schwein","Gyros","🥙",[["gyros",1000]],"geschn",10,"tzatziki knobi kaese tomatenfeta pilzrahm","pommes tomatenreis reis wraps spalten","krautsalat tomatensalat gurkensalat paprika",{kw:"geschnetzeltes griechisch"}),
+M_("sgulasch","schwein","Schweinegulasch","🐷",[["schweinegulasch",800]],"schmor",75,"gulasch paprikasosse rahm pilzrahm","nudeln bandnudeln spaetzle pueree kloesse","gurkensalat rotkohl",{kw:"gulasch"}),
+M_("sfilet","schwein","Schweinefilet-Medaillons","🐷",[["schweinefilet",600]],"kurz",10,"pilzrahm pfeffer rahm kraeutersahne senf suesssauer","bandnudeln spaetzle kroketten roesti","bohnen brokkoli pilze",{kw:"filet medaillons"}),
+M_("nacken","schwein","Nackensteak","🐷",[["nacken",800]],"kurz",12,"knobidip kraeuterbutter bbq zwiebelsosse kraeuterquark paprikasosse","spalten kartsalat baguette bratkart","krautsalat gruenersalat tomatensalat",{kw:"steak grill"}),
+M_("sbauch","schwein","Krustenbraten","🥓",[["bauch",1000],["kuemmel",0]],"ofen",70,"braten zwiebelsosse bbq senf","kloesse salzkart pueree semmelknoedel","sauerkraut rotkohl krautsalat",{kw:"braten schweinebauch",ofen:"Schwarte rautenförmig einschneiden, mit Salz und Kümmel einreiben, mit der Schwarte nach oben aufs Blech"}),
+M_("rgulasch","rind","Rindergulasch","🐮",[["rindergulasch",800]],"schmor",110,"gulasch rotwein braten zwiebelsosse","bandnudeln nudeln kloesse spaetzle salzkart pueree","rotkohl gurkensalat",{kw:"gulasch"}),
+M_("huefte","rind","Hüftsteak","🐮",[["huefte",600]],"kurz",8,"pfeffer kraeuterbutter knobidip pilzrahm zwiebelsosse","spalten pommes bratkart baguette","bohnen gruenersalat tomatensalat pilze",{kw:"steak"}),
+M_("rouladen","rind","Rinderrouladen","🐮",[["rouladen",800],["speck",100],["gewuerzgurke",0.5],["senf",0]],"schmor",90,"braten rotwein zwiebelsosse","kloesse salzkart pueree","rotkohl rosenkohl bohnen",{kw:"roulade",xst:[[0.6,["Rouladen ausbreiten, mit Senf bestreichen, salzen, pfeffern. Speck, Gurkenstreifen und Zwiebelstreifen drauf, fest aufrollen, mit Zahnstochern feststecken.",12,"Feste Röllchen","—","🌯"]]]}),
+M_("beinscheibe","rind","Beinscheibe geschmort","🐮",[["beinscheibe",1400]],"schmor",120,"rotwein braten tomate zwiebelsosse","pueree salzkart bandnudeln kloesse","karotte rosenkohl"),
+M_("kschnitzel","kalb","Kalbsschnitzel Wiener Art","🐄",[["kalbsschnitzel",600]],"paniert",6,"zitrone ohne rahm jaeger","kartsalat bratkart pommes salzkart","gurkensalat gruenersalat",{kw:"schnitzel wiener"}),
+M_("kgeschn","kalb","Kalbsgeschnetzeltes","🐄",[["kalbsgeschn",800]],"geschn",6,"pilzrahm rahm kraeutersahne","roesti spaetzle bandnudeln","pilze bohnen",{kw:"geschnetzeltes zürcher"}),
+M_("hackg","hack","Hack gemischt","🥩",[["hack",500]],"kruemel",7,"tomate gulasch kaese arrabbiata tomatensahne paprikasosse rahm salsa","nudeln reis spaetzle pueree","paprika zucchini lauch karotte",{kw:"bolognese"}),
+M_("hackr","hack","Rinderhack","🐮",[["rinderhack",500]],"kruemel",7,"salsa tomate bbq arrabbiata gulasch","nudeln reis wraps","kidney mais paprika"),
+M_("baellchen","hack","Hackbällchen","🧆",[["hack",500],["eier",1],["toast",2]],"baellchen",16,"tomate rahm braten tomatensahne currysahne knobidip","nudeln pueree reis tomatenreis","erbsenmoehren erbsen tomatensalat",{kw:"bällchen köttbullar cevapcici"}),
+M_("frika","hack","Frikadellen (fertig)","🍔",[["frikadellen",500]],"pfanne",8,"braten zwiebelsosse senf kraeuterquark ohne","pueree kartsalat bratkart","rotkohl erbsenmoehren gurkensalat",{kw:"buletten"}),
+M_("frikaself","hack","Frikadellen selbstgemacht","🍔",[["hack",500],["eier",1],["toast",2],["zwiebel",1],["senf",0]],"frikaself",14,"braten zwiebelsosse senf ohne","pueree kartsalat salzkart","rahmwirsing erbsenmoehren rotkohl",{kw:"buletten"}),
+M_("bockwurst","wurst","Bockwurst","🌭",[["bockwurst",600]],"brueh",8,"ohne senfdip currysosse","kartsalat pueree baguette","sauerkraut krautsalat"),
+M_("bratwurst","wurst","Bratwurst","🌭",[["bratwurst",500]],"pfanne",10,"ohne zwiebelsosse currysosse braten bbq","pueree bratkart pommes kartsalat schupfnudeln","sauerkraut rotkohl krautsalat",{kw:"currywurst"}),
+M_("wurstsch","wurst","Würstchen-Scheiben","🌭",[["bockwurst",600]],"scheiben",5,"gulasch paprikasosse currysahne kaese tomate","nudeln reis pueree","paprika erbsen"),
+M_("wiener","wurst","Wiener Würstchen","🌭",[["wiener",400]],"brueh",8,"ohne currysosse","kartsalat pueree toast","gurkensalat"),
+M_("leberkaese","wurst","Leberkäse","🍞",[["leberkaese",800]],"pfanne",8,"ohne zwiebelsosse braten","bratkart kartsalat pueree","gruenersalat gurkensalat"),
+M_("lachs","fisch","Lachsfilet","🐟",[["lachs",500]],"fisch",8,"zitrone hollandaise kraeutersahne currysahne teriyaki tzatziki","reis salzkart bandnudeln couscous pueree","brokkoli rahmspinat bohnen zucchini"),
+M_("seelachs","fisch","Seelachs","🐟",[["seelachs",800]],"fisch",8,"senf bechamel kraeutersahne zitrone remoulade","salzkart pueree reis bratkart","erbsenmoehren rahmspinat gurkensalat"),
+M_("fischst","fisch","Fischstäbchen","🐟",[["fischstaebchen",450]],"ofen",15,"ohne remoulade kraeuterquark bechamel","pueree kartsalat pommes reis","rahmspinat erbsenmoehren gurkensalat",{ofen:"aufs Blech mit Backpapier legen und in den Ofen."}),
+M_("thunfisch","fisch","Thunfisch","🐟",[["thunfisch",300]],"mix",2,"tomate arrabbiata tomatensahne kaese","nudeln reis","mais erbsen zucchini"),
+M_("ei","ohne","Eier","🥚",[["eier",8]],"egg",8,"senf bechamel kraeutersahne currysahne","salzkart pueree reis","rahmspinat erbsenmoehren"),
+M_("spiegelei","ohne","Spiegelei","🍳",[["eier",8]],"spiegelei",5,"ohne kraeuterquark","salzkart bratkart pueree toast","rahmspinat gruenersalat"),
+M_("halloumi","ohne","Halloumi","🧀",[["halloumi",500]],"halloumi",6,"tzatziki tomatenfeta currykokos suesssauer knobidip","couscous bulgur reis wraps","zucchini paprika aubergine tomatensalat"),
+M_("tofu","ohne","Tofu","⬜",[["tofu",400],["speisestaerke",0]],"tofu",10,"teriyaki currykokos suesssauer","reis","brokkoli paprika fruehlingszw"),
+M_("veggie","ohne","Nur Gemüse","🥦",[],"none",0,"tomate currykokos kaese tomatenfeta arrabbiata rahm pilzrahm salsa","nudeln reis gnocchi couscous","zucchini paprika brokkoli kichererbsen")
+],
+sauce:[],side:[],veg:[]};
+function S_(id,f,n,as,e,i,st,sides,veg){BK.sauce.push({id,f,n,as,e,i,st,sides:(sides||"").split(" "),veg:(veg||"").split(" "),k:(n+" "+as).toLowerCase()})}
+S_("tomate","tomate","Tomate","Tomatensoße","🍅",[["zwiebel",1],["knoblauch",2],["tomatenmark",2],["passiert",500],["zucker",0],["oregano",0]],[[2.6,TMR],[3,["Passierte Tomaten, 200 ml Wasser, Oregano, Salz und eine Prise Zucker dazu, köcheln lassen.",15,"Soße dickt ein","Stufe 2","🍅"]]],"nudeln reis gnocchi tortellini baguette","zucchini paprika pilze aubergine");
+S_("arrabbiata","tomate","Arrabbiata","Arrabbiata","🌶️",[["zwiebel",1],["knoblauch",4],["tomatenmark",2],["passiert",500],["chili",0],["zucker",0]],[[2.6,TMR],[3,["Passierte Tomaten, 1 TL Chiliflocken, Salz und eine Prise Zucker dazu, köcheln lassen. Vorsicht, scharf!",15,"Dick und feurig rot","Stufe 2","🌶️"]]],"nudeln gnocchi","zucchini aubergine");
+S_("tomatensahne","tomate","Tomaten-Sahne","Tomaten-Sahne-Soße","🍅",[["zwiebel",1],["knoblauch",2],["tomatenmark",2],["passiert",500],["sahne",200],["oregano",0],["zucker",0]],[[2.6,TMR],[3,["Passierte Tomaten und Oregano dazu, 10 Minuten köcheln, dann Sahne einrühren.",12,"Cremig orange","Stufe 2","🍅"]]],"nudeln tortellini gnocchi reis","zucchini brokkoli rahmspinat");
+S_("gulasch","tomate","Paprika-Gulasch","Gulaschsoße","🥘",[["zwiebel",2],["knoblauch",2],["tomatenmark",3],["passiert",250],["paprikapulver",0],["bruehe",0]],[[2.6,["2–3 EL Tomatenmark und 2 TL Paprikapulver kurz mitrösten.",2,"Dunkelrot, duftet","Stufe 4","🌶️"]],[3,["Passierte Tomaten, 300 ml Wasser und 1 TL Brühe dazu, köcheln.",15,"Sämig und kräftig","Stufe 2","🥘"]]],"nudeln bandnudeln spaetzle kloesse pueree salzkart","paprika gurkensalat");
+S_("paprikasosse","tomate","Paprikasoße","Paprikasoße","🫑",[["zwiebel",1],["paprika",2],["tomatenmark",2],["passiert",250],["essig",0],["zucker",0],["paprikapulver",0]],[[2.3,["2 Paprika in feine Streifen dazu und 5 Minuten mitbraten.",5,"Paprika weich","Stufe 4","🫑"]],[2.6,TMR],[3,["Passierte Tomaten, 200 ml Wasser, 1 TL Paprikapulver, 1 EL Essig und 1 TL Zucker dazu, köcheln.",12,"Süß-säuerlich, sämig","Stufe 2","🫑"]]],"pommes bratkart reis tomatenreis","");
+S_("tomatenfeta","tomate","Tomate-Feta","Tomaten-Feta-Soße","🧀",[["zwiebel",1],["knoblauch",2],["passiert",500],["feta",200],["oregano",0]],[[3,["Passierte Tomaten und Oregano dazu, 10 Minuten köcheln. Feta reinbröseln und schmelzen lassen.",12,"Cremig mit Feta-Stückchen","Stufe 2","🧀"]]],"nudeln bulgur couscous tomatenreis gnocchi","zucchini paprika aubergine");
+S_("rahm","hell","Rahm","Rahmsoße","🥛",[["zwiebel",1],["sahne",400],["bruehe",0]],[[3,RAHM]],"spaetzle reis bandnudeln kroketten","erbsenmoehren bohnen brokkoli");
+S_("pilzrahm","hell","Pilzrahm","Pilzrahm","🍄",[["zwiebel",1],["pilze",400],["sahne",400],["bruehe",0]],[[0.9,P1],[3,RAHM],[3.5,P2]],"reis spaetzle bandnudeln roesti kroketten","bohnen paprika");
+S_("kaese","hell","Käse","Käsesoße","🧀",[["zwiebel",1],["schmelzkaese",200],["sahne",200]],[[3,["Sahne und 100 ml Wasser dazu, aufkochen, Hitze runter, Schmelzkäse einrühren.",5,"Glatt und cremig","Stufe 2","🧀"]]],"nudeln reis gnocchi schupfnudeln spalten","brokkoli lauch");
+S_("knobi","hell","Knobi-Sahne","Knobi-Sahne","🧄",[["zwiebel",1],["knoblauch",4],["sahne",400],["streukaese",50,1]],[[3,["Sahne dazu, offen einkochen. Handvoll Käse einrühren, viel Pfeffer.",8,"Cremig, riecht stark nach Knobi","Stufe 3","🧄"]]],"nudeln reis spalten","brokkoli zucchini");
+S_("senf","hell","Senf","Senfsoße","🟡",[["zwiebel",1],["senf",0],["sahne",200],["mehl",20],["bruehe",0]],[[3,["1 EL Mehl über die Zwiebeln stäuben, mit 300 ml Wasser + 1 TL Brühe ablöschen, glatt rühren. Sahne und 2–3 EL Senf dazu.",5,"Cremig, leicht scharf","Stufe 2","🟡"]]],"salzkart pueree reis","rahmspinat erbsenmoehren");
+S_("kraeutersahne","hell","Kräuter-Sahne","Kräuter-Sahne","🌿",[["zwiebel",1],["cremefraiche",200],["sahne",200],["kraeuter",25],["bruehe",0]],[[3,["Crème fraîche, Sahne und 1 TL Brühe dazu, aufkochen, 5 Minuten köcheln. Zum Schluss Kräuter rein.",6,"Cremig, grün gesprenkelt","Stufe 3","🌿"]]],"bandnudeln salzkart reis","brokkoli bohnen");
+S_("zitrone","hell","Zitronen-Sahne","Zitronen-Sahne","🍋",[["sahne",400],["zitrone",1],["butter",20],["bruehe",0]],[[3,["Butter im Topf schmelzen, Sahne und 1 TL Brühe dazu, einkochen. Saft und etwas Schale von 1 Zitrone einrühren, pfeffern.",8,"Sämig, frisch-säuerlich","Stufe 3","🍋"]]],"bandnudeln reis salzkart kartsalat","brokkoli rahmspinat");
+S_("currysahne","hell","Curry-Sahne","Curry-Sahne","🟨",[["zwiebel",1],["sahne",400],["curry",0],["bruehe",0]],[[2.7,["2 TL Curry kurz mitrösten.",1,"Duftet","Stufe 4","🟨"]],[3,["Sahne und 1 TL Brühe dazu, offen einkochen.",8,"Gelb und cremig","Stufe 3","🥛"]]],"reis bandnudeln","erbsen paprika brokkoli");
+S_("hollandaise","hell","Hollandaise","Sauce Hollandaise","🟡",[["hollandaise",250]],[[5,["Sauce Hollandaise in einem kleinen Topf nur warm machen, nicht kochen.",3,"Warm und glatt","Stufe 2","🟡"]]],"salzkart reis","brokkoli blumenkohl");
+S_("bechamel","hell","Helle Soße","heller Soße","🥛",[["butter",40],["mehl",40],["milch",500],["muskat",0]],[[3,["Butter im Topf schmelzen, Mehl einrühren und 1 Minute anschwitzen. Milch nach und nach mit dem Schneebesen einrühren, aufkochen, mit Salz und Muskat würzen.",8,"Glatt und dicklich, keine Klümpchen","Stufe 3","🥛"]]],"salzkart pueree reis","blumenkohl erbsenmoehren");
+S_("braten","braun","Bratensoße","Bratensoße","🟫",[["zwiebel",1],["sossenpulver",1]],[[3,BRS]],"kloesse pueree salzkart semmelknoedel","rotkohl rosenkohl");
+S_("jaeger","braun","Jäger","Jägersoße","🍄",[["zwiebel",1],["pilze",400],["sossenpulver",1],["sahne",100,1]],[[0.9,P1],[3,["Bratensoße nach Packung mit Wasser anrühren und aufkochen, Schuss Sahne dazu.",5,"Braun-cremig","Stufe 3","🟫"]],[3.5,P2]],"pommes spaetzle bratkart kroketten","");
+S_("zwiebelsosse","braun","Zwiebel","Zwiebelsoße","🧅",[["zwiebel",4],["sossenpulver",1],["zucker",0]],[[2.1,["Restliche Zwiebeln in Ringen langsam goldbraun schmoren, 1 TL Zucker drüber.",10,"Goldbraun, süßlich","Stufe 3","🧅"]],[3,BRS]],"pueree bratkart salzkart","bohnen");
+S_("rotwein","braun","Rotwein","Rotweinsoße","🍷",[["zwiebel",1],["rotwein",250],["tomatenmark",2],["sossenpulver",1],["lorbeer",0]],[[2.6,TMR],[3,["Mit Rotwein ablöschen, Lorbeer dazu, kurz einkochen. Bratensoße nach Packung mit Wasser anrühren und dazu.",10,"Dunkel, glänzend","Stufe 3","🍷"]]],"kloesse pueree bandnudeln","rotkohl rosenkohl");
+S_("pfeffer","braun","Pfefferrahm","Pfefferrahm","⚫",[["zwiebel",1],["sahne",200],["sossenpulver",1],["pfeffer",0]],[[3,["Bratensoße mit etwas weniger Wasser anrühren, mit der Sahne aufkochen, 1 TL grob gemahlenen Pfeffer rein.",6,"Cremig braun, würzig","Stufe 3","⚫"]]],"pommes kroketten spalten","bohnen");
+S_("currykokos","exo","Curry-Kokos","Curry-Kokos","🥥",[["zwiebel",1],["knoblauch",2],["kokosmilch",400],["curry",0]],[[2.7,["2 TL Curry kurz mitrösten.",1,"Duftet","Stufe 4","🟨"]],[3,["Kokosmilch dazu, salzen, 8 Minuten köcheln.",8,"Sämig gelb","Stufe 3","🥥"]]],"reis curryreis","paprika zucchini brokkoli kichererbsen");
+S_("suesssauer","exo","Süß-Sauer","Süß-Sauer-Soße","🍍",[["ananas",1],["ketchup",0],["essig",0],["zucker",0],["soja",0],["speisestaerke",0]],[[3,["Ananas mit Saft, 4 EL Ketchup, 3 EL Essig, 2 EL Zucker, 2 EL Sojasoße und 150 ml Wasser aufkochen. 1 EL Stärke in kaltem Wasser verrühren und einrühren.",5,"Glänzend und dicklich","Stufe 3","🍍"]]],"reis","paprika");
+S_("teriyaki","exo","Teriyaki","Teriyaki","🍯",[["soja",0],["honig",0],["knoblauch",2],["speisestaerke",0]],[[3,["6 EL Sojasoße, 3 EL Honig, Knoblauch und 100 ml Wasser aufkochen. 1 TL Stärke in kaltem Wasser verrühren und einrühren.",4,"Glänzend, klebrig","Stufe 3","🍯"]]],"reis","brokkoli fruehlingszw");
+S_("bbq","exo","BBQ","BBQ-Soße","🍖",[["bbqsauce",1]],[[5,["BBQ-Soße kurz erwärmen oder kalt dazu.",1,"Bereit","—","🍖"]]],"pommes spalten baguette","krautsalat mais");
+S_("salsa","exo","Mexiko-Salsa","Mexiko-Salsa","🌮",[["zwiebel",1],["knoblauch",2],["passiert",500],["chili",0],["kreuzkuemmel",0]],[[3,["Passierte Tomaten, 1 TL Kreuzkümmel, Chili und Salz dazu, köcheln.",12,"Dick und würzig","Stufe 2","🌶️"]]],"reis wraps","kidney mais paprika");
+S_("currysosse","exo","Currysoße","Currysoße","🟧",[["ketchup",0],["curry",0],["tomatenmark",2],["honig",0]],[[3,["Kleiner Topf: 2 EL Tomatenmark, 6 EL Ketchup, 2 TL Curry, 1 TL Honig und 100 ml Wasser aufkochen.",4,"Dick, rot-orange","Stufe 3","🟧"]]],"pommes baguette","");
+S_("tzatziki","kalt","Tzatziki","Tzatziki","🥒",[["joghurt",500],["gurke",1],["knoblauch",3]],[[0.4,["Tzatziki: Gurke grob raspeln und ausdrücken, mit Joghurt, gepresstem Knoblauch, Salz und etwas Öl verrühren. Kalt stellen.",8,"Dick und frisch","—","🥒"]]],"pommes tomatenreis reis wraps couscous","krautsalat tomatensalat");
+S_("kraeuterquark","kalt","Kräuterquark","Kräuterquark","🌿",[["quark",500],["kraeuter",25],["milch",50]],[[0.4,["Quark mit einem Schluck Milch glatt rühren, Kräuter, Salz und Pfeffer rein. Kalt stellen.",4,"Cremig, grün gesprenkelt","—","🌿"]]],"salzkart spalten bratkart","gruenersalat");
+S_("knobidip","kalt","Knobi-Dip","Knobi-Dip","🧄",[["schmand",200],["knoblauch",3]],[[0.4,["Schmand mit gepresstem Knoblauch, Salz und Pfeffer verrühren. Kalt stellen.",3,"Cremig","—","🧄"]]],"spalten pommes baguette","krautsalat");
+S_("remoulade","kalt","Remoulade","Remoulade","🥒",[["mayo",0],["gewuerzgurke",0.25],["joghurt",150]],[[0.4,["Remoulade: 3 Gewürzgurken fein hacken, mit 4 EL Mayo, Joghurt, etwas Gurkenwasser, Salz und Pfeffer verrühren.",5,"Cremig mit Stückchen","—","🥒"]]],"kartsalat bratkart pommes","gurkensalat");
+S_("senfdip","kalt","Senf","Senf","🟡",[["senf",0]],[],"kartsalat baguette","");
+S_("ohne","pur","Ohne Soße","","🚫",[],[],"","");
+S_("kraeuterbutter","pur","Kräuterbutter","Kräuterbutter","🧈",[["butter",80],["knoblauch",2],["kraeuter",10]],[[0.4,["Weiche Butter mit gepresstem Knoblauch, Kräutern und Salz verrühren, kalt stellen.",3,"Grün gesprenkelt","—","🧈"]]],"spalten baguette","tomatensalat");
+function D_(id,f,n,e,i,st,x){const o={id,f,n,e,i,st,k:n.toLowerCase()};Object.assign(o,x||{});BK.side.push(o)}
+D_("salzkart","kart","Salzkartoffeln","🥔",[["kartoffel",1000]],[[0,KB]]);
+D_("pueree","kart","Püree","🥣",[["kartoffel",1000],["milch",200],["butter",40],["muskat",0]],[[0,KB],[5,["Kartoffeln abgießen, Butter und warme Milch dazu, stampfen, mit Salz und Muskat würzen.",3,"Cremig","aus","🧈"]]],{k:"püree kartoffelbrei stampf"});
+D_("bratkart","kart","Bratkartoffeln","🍳",[["kartoffel",1000],["zwiebel",0.5]],[[0,["Kartoffeln mit Schale kochen, abgießen, kurz abkühlen lassen, pellen und in Scheiben schneiden (Kartoffeln vom Vortag sind perfekt).",20,"Gerade gar","Stufe 5","🥔"]],[4.2,["Kartoffelscheiben in einer großen Pfanne mit Öl braten – 5 Minuten nicht rühren, dann wenden. Zwiebel dazu, salzen.",15,"Goldbraune Krusten","Stufe 5","🍳"]]]);
+D_("pommes","kart","Pommes","🍟",[["pommes",750]],[[0.2,OVN],[3.9,["Pommes aufs Blech verteilen und ca. 20 Minuten backen, einmal wenden. Salzen.",20,"Goldgelb und knusprig","200 °C","🍟"]]],{need:"ofen"});
+D_("kroketten","kart","Kroketten","🥔",[["kroketten",600]],[[0.2,OVN],[3.9,["Kroketten aufs Blech und ca. 20 Minuten backen.",20,"Goldbraun","200 °C","🥔"]]],{need:"ofen"});
+D_("spalten","kart","Kartoffelspalten","🥔",[["kartoffel",1000],["paprikapulver",0]],[[0.2,OVN],[0.4,["Kartoffeln mit Schale in Spalten schneiden, mit Öl, Salz und Paprikapulver mischen, aufs Blech und 35–40 Minuten backen.",40,"Knusprig, innen weich","200 °C","🥔"]]],{need:"ofen",k:"spalten wedges ofenkartoffeln"});
+D_("roesti","kart","Rösti","🥔",[["roesti",600]],[[0.2,OVN],[3.9,["Rösti-Ecken aufs Blech und ca. 20 Minuten backen.",20,"Goldbraun","200 °C","🥔"]]],{need:"ofen"});
+D_("kartsalat","kart","Kartoffelsalat","🥗",[["kartoffel",1000],["zwiebel",1],["essig",0],["bruehe",0]],[[0,["Kartoffeln mit Schale in Salzwasser kochen.",20,"Gerade gar","Stufe 5","🥔"]],[0.5,["Kartoffeln pellen, in Scheiben. 1 Zwiebel fein würfeln. 250 ml heiße Brühe, 3 EL Essig, 3 EL Öl, Salz, Pfeffer drübergießen, mischen und ziehen lassen.",10,"Saftig, nicht trocken","—","🥗"]]],{k:"kartoffelsalat"});
+D_("kloesse","kart","Klöße","🥟",[["kloesse",6]],[[4,["Klöße nach Packung in siedendem Salzwasser ziehen lassen – nicht sprudelnd kochen!",20,"Schwimmen oben","Stufe 3","🥟"]]],{k:"klöße knödel"});
+D_("nudeln","nudel","Nudeln","🍝",[["nudeln",500]],[[4,NUD]],{k:"nudeln pasta spaghetti penne"});
+D_("bandnudeln","nudel","Bandnudeln","🍝",[["bandnudeln",500]],[[4,["Nudelwasser aufsetzen, kräftig salzen, Bandnudeln nach Packung kochen.",8,"Bissfest","höchste Stufe","🍝"]]]);
+D_("spaetzle","nudel","Spätzle","🍜",[["spaetzle",600]],[[4,["Spätzle nach Packung erwärmen (in Wasser oder mit Butter in der Pfanne).",5,"Heiß","Stufe 5","🍜"]]]);
+D_("gnocchi","nudel","Gnocchi","🥟",[["gnocchi",750]],[[4,["Gnocchi in einer Pfanne mit Öl knusprig braten.",8,"Goldbraun","Stufe 5","🥟"]]],{});
+D_("schupfnudeln","nudel","Schupfnudeln","🥖",[["schupfnudeln",500],["butter",20]],[[4,["Schupfnudeln in Butter goldbraun braten.",8,"Goldbraun","Stufe 5","🥖"]]]);
+D_("tortellini","nudel","Tortellini","🥟",[["tortellini",750]],[[4.3,["Tortellini nach Packung kochen (ca. 4 Minuten).",4,"Schwimmen oben","Stufe 6","🥟"]]]);
+D_("reis","reis","Reis","🍚",[["reis",320]],[[0,REIS]]);
+D_("curryreis","reis","Curryreis","🍛",[["reis",320],["curry",0]],[[0,["Reis mit 1 TL Curry kurz in Öl anschwitzen, dann doppelte Menge Wasser + Salz dazu, Deckel drauf, kleinste Stufe.",15,"Goldgelb und weich","Stufe 1","🍛"]]]);
+D_("tomatenreis","reis","Tomatenreis","🍅",[["reis",320],["tomatenmark",2],["paprikapulver",0]],[[0,["Reis mit 2 EL Tomatenmark und Paprikapulver kurz in Öl anschwitzen, doppelte Menge Wasser + Salz dazu, Deckel drauf, kleinste Stufe.",18,"Rot und weich","Stufe 1","🍅"]]],{k:"tomatenreis djuvec"});
+D_("couscous","reis","Couscous","🌾",[["couscous",300],["bruehe",0]],[[4.5,["Couscous mit gleicher Menge kochender Brühe übergießen, Deckel drauf, 5 Minuten quellen lassen, mit der Gabel auflockern.",5,"Locker","—","🌾"]]]);
+D_("bulgur","reis","Bulgur","🌾",[["bulgur",300],["tomatenmark",1],["bruehe",0]],[[0,["Bulgur mit 1 EL Tomatenmark kurz anrösten, 600 ml Brühe dazu, Deckel drauf, 15 Minuten quellen.",15,"Körnig weich","Stufe 1","🌾"]]]);
+D_("baguette","brot","Baguette","🥖",[["baguette",1]],[[5,["Baguette in Scheiben schneiden, nach Lust kurz aufbacken.",3,"Knusprig","—","🥖"]]]);
+D_("toast","brot","Toast","🍞",[["toast",8]],[[5,["Toast toasten.",3,"Goldbraun","—","🍞"]]]);
+D_("wraps","brot","Wraps","🌯",[["wraps",6]],[[5,["Wraps kurz in der trockenen Pfanne erwärmen, füllen und einrollen.",3,"Weich und warm","Stufe 4","🌯"]]]);
+D_("semmelknoedel","brot","Semmelknödel","🥟",[["semmelknoedel",6]],[[4,["Semmelknödel nach Packung in siedendem Salzwasser ziehen lassen.",20,"Schwimmen oben","Stufe 3","🥟"]]],{k:"semmelknödel knödel"});
+D_("ohne","ohne","Ohne Beilage","🚫",[],[],{k:"low carb ohne"});
+function V_(id,f,n,e,i,st,x){const o={id,f,n,e,i,st,k:n.toLowerCase()};Object.assign(o,x||{});BK.veg.push(o)}
+V_("paprika","pfanne","Paprika","🫑",[["paprika",2]],[[2.2,["Paprika würfeln, dazu und mitbraten.",5,"Leicht weich","Stufe 4","🫑"]]]);
+V_("pilze","pfanne","Pilze","🍄",[["pilze",400]],[[0.9,P1],[3.5,P2]]);
+V_("zucchini","pfanne","Zucchini","🥒",[["zucchini",2]],[[2.2,["Zucchini würfeln, dazu und mitbraten.",4,"Leicht gebräunt","Stufe 5","🥒"]]]);
+V_("karotte","pfanne","Karotten","🥕",[["karotte",4]],[[2.2,["Karotten fein würfeln oder reiben, dazu und mitbraten.",5,"Etwas weicher","Stufe 4","🥕"]]]);
+V_("lauch","pfanne","Lauch","🥬",[["lauch",2]],[[2.2,["Lauch längs halbieren, waschen, in Ringe – dazu, bis er zusammenfällt.",5,"Weich","Stufe 4","🥬"]]]);
+V_("aubergine","pfanne","Aubergine","🍆",[["aubergine",1]],[[2.2,["Aubergine würfeln und mit etwas mehr Öl mitbraten.",6,"Weich und gebräunt","Stufe 5","🍆"]]]);
+V_("tomate","pfanne","Tomaten","🍅",[["tomate",3]],[[3.4,["Tomaten würfeln und die letzten Minuten mitköcheln.",3,"Leicht zerfallen","Stufe 2","🍅"]]]);
+V_("fruehlingszw","pfanne","Frühlingszwiebeln","🌱",[["fruehlingszwiebel",1]],[[5.2,["Frühlingszwiebeln in Ringe schneiden und zum Schluss drüberstreuen.",1,"Grüne Ringe obendrauf","—","🌱"]]]);
+V_("rotkohl","kohl","Rotkohl","🟣",[["rotkohl",700],["zucker",0]],[[3,["Rotkohl im kleinen Topf mit einer Prise Zucker warm machen.",10,"Heiß","Stufe 3","🟣"]]]);
+V_("sauerkraut","kohl","Sauerkraut","🥬",[["sauerkraut",1],["kuemmel",0]],[[3,["Sauerkraut im kleinen Topf mit einem Schluck Wasser und etwas Kümmel 15 Minuten köcheln.",15,"Weich","Stufe 2","🥬"]]]);
+V_("rosenkohl","kohl","Rosenkohl","🥬",[["rosenkohl",500],["butter",20]],[[4.3,["Rosenkohl in Salzwasser 8–10 Minuten kochen, mit etwas Butter schwenken.",10,"Bissfest","Stufe 5","🥬"]]]);
+V_("rahmwirsing","kohl","Rahmwirsing","🥬",[["wirsing",1],["sahne",200],["muskat",0]],[[3,["Wirsing in Streifen schneiden, 5 Minuten in Salzwasser kochen, abgießen. Mit Sahne, Salz und Muskat 5 Minuten köcheln.",12,"Cremig","Stufe 3","🥬"]]]);
+V_("blumenkohl","kohl","Blumenkohl","🥦",[["blumenkohl",1]],[[4.2,["Blumenkohl in Röschen 10 Minuten in Salzwasser kochen.",10,"Gabel rutscht rein","Stufe 5","🥦"]]]);
+V_("brokkoli","kohl","Brokkoli","🥦",[["brokkoli",500]],[[4.5,["Brokkoli in Salzwasser 5 Minuten kochen (oder einfach mit zu den Nudeln).",5,"Knallgrün, bissfest","Stufe 6","🥦"]]]);
+V_("erbsenmoehren","tk","Erbsen & Möhren","🥕",[["erbsenmoehren",500],["butter",20]],[[4.5,["Erbsen & Möhren mit Butter und einem Schluck Wasser 8 Minuten dünsten.",8,"Heiß und glänzend","Stufe 3","🥕"]]]);
+V_("bohnen","tk","Grüne Bohnen","🫛",[["bohnen",500],["butter",20]],[[4.4,["Grüne Bohnen 8 Minuten in Salzwasser kochen, mit Butter schwenken.",8,"Bissfest","Stufe 5","🫛"]]]);
+V_("rahmspinat","tk","Rahmspinat","🥬",[["rahmspinat",750]],[[4.4,["Rahmspinat im kleinen Topf bei kleiner Hitze auftauen und erhitzen, öfter rühren.",12,"Heiß und cremig","Stufe 2","🥬"]]]);
+V_("erbsen","tk","Erbsen","🟢",[["erbsen",1]],[[3.5,["Erbsen abgießen und in die Soße.",2,"Untergemischt","Stufe 2","🟢"]]]);
+V_("mais","tk","Mais","🌽",[["mais",1]],[[3.5,["Mais abgießen und dazugeben.",1,"Untergemischt","Stufe 2","🌽"]]]);
+V_("kidney","huelsen","Kidneybohnen","🫘",[["kidney",1]],[[3.5,["Kidneybohnen abspülen und in die Soße.",2,"Untergemischt","Stufe 2","🫘"]]]);
+V_("kichererbsen","huelsen","Kichererbsen","🫘",[["kichererbsen",1]],[[3.5,["Kichererbsen abspülen und in die Soße.",2,"Untergemischt","Stufe 2","🫘"]]]);
+V_("gurkensalat","salat","Gurkensalat","🥒",[["gurke",1],["essig",0],["zucker",0]],[[0.5,["Gurkensalat: Gurke dünn hobeln, mit 2 EL Essig, 1 TL Zucker, Salz, Pfeffer und etwas Öl mischen.",5,"Frisch","—","🥒"]]]);
+V_("krautsalat","salat","Krautsalat","🥬",[["weisskohl",0.5],["essig",0],["zucker",0],["kuemmel",0]],[[0.5,["Krautsalat: Weißkohl sehr fein schneiden, mit Salz kräftig durchkneten. 3 EL Essig, 2 EL Öl, 1 TL Zucker und Kümmel dazu, ziehen lassen.",10,"Saftig","—","🥬"]]]);
+V_("gruenersalat","salat","Grüner Salat","🥗",[["eisberg",1],["essig",0]],[[5,["Salat waschen, zupfen und mit Essig, Öl, Salz, Pfeffer und einer Prise Zucker anmachen.",5,"Knackig","—","🥗"]]]);
+V_("tomatensalat","salat","Tomatensalat","🍅",[["tomate",4],["zwiebel",0.5],["essig",0]],[[0.5,["Tomatensalat: Tomaten in Scheiben, Zwiebel fein, mit Essig, Öl, Salz und Pfeffer anmachen.",5,"Saftig","—","🍅"]]]);
+const SF={tomate:["nudel","reis","brot"],hell:["nudel","reis","kart"],braun:["kart","nudel","brot"],exo:["reis","brot","kart"],kalt:["kart","brot","reis"],pur:["kart","brot","reis","nudel"]};
+const bf=(g,id)=>BK[g].find(x=>x.id===id);
+const sScore=(m,s)=>{if(m.best.includes(s.id))return 3+(m.best.length-m.best.indexOf(s.id))*.05;if((m.bad||[]).includes(s.id))return -3;if(s.f==="pur"&&m.m!=="none")return .5;return (m.fam||ARTFAM[m.a]).includes(s.f)?1:-1};
+const sdScore=(m,s,d)=>{let v=0;if(m.sides.includes(d.id))v+=2;if(s.sides.includes(d.id))v+=2;if((SF[s.f]||[]).includes(d.f))v+=1;if(d.f==="ohne")v=Math.max(v,.5);return v||(-1)};
+const vScore=(m,s,d,v)=>{let x=0;if(m.veg.includes(v.id))x+=2;if(s.veg.includes(v.id))x+=1.5;if(v.f==="salat")x+=.4;if(v.id==="rotkohl"&&!["braun","pur"].includes(s.f))x-=3;return x};
+const okC=x=>!(x.need&&!S.prof[x.need])&&!(x.i||[]).some(([i,,o])=>!o&&S.prof.no.includes(i));
+const PRE=[
+["Jägerschnitzel mit Pommes & Gurkensalat","de","sschnitzel","jaeger","pommes","gurkensalat"],
+["Paprikaschnitzel mit Bratkartoffeln","de","sschnitzel","paprikasosse","bratkart"],
+["Rahmschnitzel mit Spätzle","de","snatur","rahm","spaetzle","erbsenmoehren"],
+["Schnitzel Wiener Art mit Kartoffelsalat","de","sschnitzel","ohne","kartsalat","gruenersalat"],
+["Wiener Schnitzel vom Kalb mit Kartoffelsalat","de","kschnitzel","zitrone","kartsalat","gurkensalat"],
+["Zürcher Geschnetzeltes mit Rösti","de","kgeschn","pilzrahm","roesti"],
+["Puten-Geschnetzeltes Zürcher Art mit Rösti","de","pgeschn","pilzrahm","roesti"],
+["Kotelett mit Zwiebelsoße & Bratkartoffeln","de","kotelett","zwiebelsosse","bratkart","bohnen"],
+["Kotelett mit Püree & Rosenkohl","de","kotelett","braten","pueree","rosenkohl"],
+["Rinderrouladen mit Klößen & Rotkohl","de","rouladen","braten","kloesse","rotkohl"],
+["Rinderrouladen in Rotwein mit Salzkartoffeln","de","rouladen","rotwein","salzkart","rosenkohl"],
+["Rindergulasch mit Bandnudeln","de","rgulasch","gulasch","bandnudeln","gurkensalat"],
+["Rindergulasch mit Klößen & Rotkohl","de","rgulasch","rotwein","kloesse","rotkohl"],
+["Rindergulasch mit Spätzle","de","rgulasch","gulasch","spaetzle"],
+["Schweinegulasch mit Spätzle","de","sgulasch","gulasch","spaetzle"],
+["Szegediner Gulasch mit Salzkartoffeln","de","sgulasch","rahm","salzkart","sauerkraut"],
+["Krustenbraten mit Klößen & Sauerkraut","de","sbauch","braten","kloesse","sauerkraut"],
+["Schweinebraten mit Semmelknödeln & Rotkohl","de","sbauch","zwiebelsosse","semmelknoedel","rotkohl"],
+["Frikadellen mit Püree & Erbsen-Möhren","de","frika","braten","pueree","erbsenmoehren"],
+["Frikadellen mit Kartoffelsalat","de","frika","ohne","kartsalat"],
+["Omas Frikadellen mit Rahmwirsing","de","frikaself","braten","salzkart","rahmwirsing"],
+["Bratwurst mit Sauerkraut & Püree","de","bratwurst","ohne","pueree","sauerkraut"],
+["Bratwurst mit Zwiebelsoße & Bratkartoffeln","de","bratwurst","zwiebelsosse","bratkart"],
+["Currywurst mit Pommes","de schnell","bratwurst","currysosse","pommes"],
+["Schupfnudeln mit Bratwurst & Sauerkraut","de","bratwurst","ohne","schupfnudeln","sauerkraut"],
+["Wiener mit Kartoffelsalat","de","wiener","ohne","kartsalat"],
+["Bockwurst mit Püree & Sauerkraut","de","bockwurst","ohne","pueree","sauerkraut"],
+["Leberkäse mit Bratkartoffeln & Salat","de","leberkaese","ohne","bratkart","gruenersalat"],
+["Leberkäse mit Püree & Zwiebelsoße","de","leberkaese","zwiebelsosse","pueree"],
+["Würstchengulasch mit Nudeln","de","wurstsch","gulasch","nudeln","paprika"],
+["Würstchen in Curry-Sahne mit Reis","de","wurstsch","currysahne","reis","erbsen"],
+["Eier in Senfsoße mit Kartoffeln","de veggie","ei","senf","salzkart","rahmspinat"],
+["Senf-Eier mit Püree","de veggie","ei","senf","pueree","erbsenmoehren"],
+["Spinat, Spiegelei & Kartoffeln","de veggie","spiegelei","ohne","salzkart","rahmspinat"],
+["Spiegelei mit Bratkartoffeln","de veggie","spiegelei","ohne","bratkart","gruenersalat"],
+["Hackbällchen in Bratensoße mit Püree","de","baellchen","braten","pueree","erbsenmoehren"],
+["Hackbällchen in Curry-Sahne mit Reis","de","baellchen","currysahne","reis","erbsen"],
+["Hack-Lauch-Pfanne in Käsesoße mit Reis","de","hackg","kaese","reis","lauch"],
+["Hack-Paprika-Pfanne mit Reis","de","hackg","paprikasosse","reis","paprika"],
+["Hackfleisch in Rahm mit Spätzle","de","hackg","rahm","spaetzle","pilze"],
+["Hähnchen-Frikassee-Style mit Reis","de","hgeschn","bechamel","reis","erbsenmoehren"],
+["Hähnchen in Pilzrahm mit Reis","de","hgeschn","pilzrahm","reis","paprika"],
+["Curry-Geschnetzeltes mit Reis","de","hgeschn","currysahne","reis","erbsen"],
+["Hähnchen in Paprikasoße mit Reis","de","hgeschn","paprikasosse","reis","paprika"],
+["Hähnchenbrust in Kräuter-Sahne mit Bandnudeln","de","hbrust","kraeutersahne","bandnudeln","brokkoli"],
+["Minutenschnitzel in Rahm mit Kroketten","de","hminuten","rahm","kroketten","erbsenmoehren"],
+["Hähnchen paniert mit Kartoffelsalat","de","hpaniert","ohne","kartsalat","gurkensalat"],
+["Chicken Nuggets mit Pommes & Currysoße","de","hpaniert","currysosse","pommes","krautsalat"],
+["Hähnchenschenkel mit Kartoffelspalten & Knobi-Dip","de","hschenkel","knobidip","spalten","krautsalat"],
+["Hähnchenschenkel in Zwiebelsoße mit Püree","de","hschenkel","zwiebelsosse","pueree","rotkohl"],
+["Putenschnitzel in Rahm mit Kroketten","de","pschnitzel","rahm","kroketten","bohnen"],
+["Puten-Ministeaks in Pilzrahm mit Spätzle","de","pministeak","pilzrahm","spaetzle","bohnen"],
+["Schweinefilet in Pilzrahm mit Bandnudeln","de","sfilet","pilzrahm","bandnudeln","bohnen"],
+["Medaillons in Pfefferrahm mit Kroketten","de","sfilet","pfeffer","kroketten","brokkoli"],
+["Hüftsteak mit Pfefferrahm & Pommes","de","huefte","pfeffer","pommes","gruenersalat"],
+["Hüftsteak mit Kräuterbutter & Spalten","de","huefte","kraeuterbutter","spalten","tomatensalat"],
+["Nackensteak mit Knobi-Dip & Kartoffelsalat","de","nacken","knobidip","kartsalat","krautsalat"],
+["Grillteller: Nacken mit BBQ & Spalten","de","nacken","bbq","spalten","krautsalat"],
+["Beinscheibe in Rotwein mit Püree","de","beinscheibe","rotwein","pueree","karotte"],
+["Kalbsgeschnetzeltes in Rahm mit Bandnudeln","de","kgeschn","rahm","bandnudeln","pilze"],
+["Fischstäbchen mit Püree & Rahmspinat","de fisch","fischst","ohne","pueree","rahmspinat"],
+["Fischstäbchen mit Kartoffelsalat & Remoulade","de fisch","fischst","remoulade","kartsalat"],
+["Seelachs in Senfsoße mit Kartoffeln","de fisch","seelachs","senf","salzkart","erbsenmoehren"],
+["Seelachs mit Remoulade & Bratkartoffeln","de fisch","seelachs","remoulade","bratkart","gurkensalat"],
+["Lachs mit Hollandaise, Kartoffeln & Brokkoli","de fisch","lachs","hollandaise","salzkart","brokkoli"],
+["Kartoffelspalten mit Kräuterquark","de veggie","veggie","kraeuterquark","spalten","gruenersalat"],
+["Blumenkohl mit heller Soße & Kartoffeln","de veggie","veggie","bechamel","salzkart","blumenkohl"],
+["Gemüse in Käsesoße mit Schupfnudeln","de veggie","veggie","kaese","schupfnudeln","brokkoli","karotte"],
+["Spaghetti Bolognese","it","hackg","tomate","nudeln","karotte"],
+["Penne all'Arrabbiata","it veggie","veggie","arrabbiata","nudeln"],
+["Hähnchen-Tomaten-Sahne-Nudeln","it","hbrust","tomatensahne","nudeln","zucchini"],
+["Pasta mit Thunfisch-Tomatensoße","it fisch","thunfisch","tomate","nudeln"],
+["Spaghetti mit Hackbällchen","it","baellchen","tomate","nudeln"],
+["Gnocchi in Käsesoße mit Brokkoli","it veggie","veggie","kaese","gnocchi","brokkoli"],
+["Tortellini in Rahmsoße mit Erbsen","it veggie","veggie","rahm","tortellini","erbsen"],
+["Tortellini in Tomaten-Sahne","it veggie","veggie","tomatensahne","tortellini","rahmspinat"],
+["Hähnchen in Zitronen-Sahne mit Bandnudeln","it","hbrust","zitrone","bandnudeln","brokkoli"],
+["Lachs in Zitronen-Sahne mit Bandnudeln","it fisch","lachs","zitrone","bandnudeln","rahmspinat"],
+["Schnitzel mit Tomatensoße & Nudeln","it","sschnitzel","tomate","nudeln"],
+["Pilzrahm-Gnocchi","it veggie","veggie","pilzrahm","gnocchi"],
+["Knobi-Sahne-Nudeln mit Hähnchen","it","hgeschn","knobi","nudeln","brokkoli"],
+["Gemüse-Pasta mit Tomate & Feta","it veggie","veggie","tomatenfeta","nudeln","zucchini","paprika"],
+["Gnocchi in Tomate-Feta mit Zucchini","it veggie","veggie","tomatenfeta","gnocchi","zucchini"],
+["Hähnchen süß-sauer mit Reis","asia","hgeschn","suesssauer","reis","paprika"],
+["Chicken Teriyaki mit Reis","asia","hbrust","teriyaki","reis","brokkoli"],
+["Hähnchen-Curry mit Reis","asia","hgeschn","currykokos","reis","paprika"],
+["Puten-Curry mit Kokos","asia","pgeschn","currykokos","reis","zucchini"],
+["Schweinefilet süß-sauer","asia","sfilet","suesssauer","reis","paprika"],
+["Tofu Teriyaki mit Reis","asia veggie","tofu","teriyaki","reis","brokkoli"],
+["Tofu-Curry mit Reis","asia veggie","tofu","currykokos","reis","paprika"],
+["Gemüse-Curry mit Kichererbsen","asia veggie","veggie","currykokos","reis","blumenkohl","kichererbsen"],
+["Lachs Teriyaki mit Reis","asia fisch","lachs","teriyaki","reis","brokkoli"],
+["Lachs in Curry-Sahne mit Reis","asia fisch","lachs","currysahne","reis","erbsen"],
+["Chicken Wings Teriyaki","asia","wings","teriyaki","reis","fruehlingszw"],
+["Chili-Hack-Wraps","mex","hackr","salsa","wraps","kidney","mais"],
+["Mexiko-Pfanne mit Reis","mex","hackg","salsa","reis","kidney","paprika"],
+["Hähnchen-Wraps mit Salsa","mex","hbrust","salsa","wraps","gruenersalat","mais"],
+["Chicken Wings mit BBQ & Pommes","mex","wings","bbq","pommes","krautsalat"],
+["BBQ-Hähnchenschenkel mit Spalten","mex","hschenkel","bbq","spalten","mais"],
+["Veggie-Chili-Pfanne mit Reis","mex veggie","veggie","salsa","reis","kidney","mais","paprika"],
+["Gyros mit Tzatziki & Pommes","gr","sgyros","tzatziki","pommes","krautsalat"],
+["Gyros mit Tomatenreis & Tzatziki","gr","sgyros","tzatziki","tomatenreis","tomatensalat"],
+["Gyros Metaxa-Art mit Spalten","gr","sgyros","kaese","spalten"],
+["Gyros in Pilzrahm mit Reis","gr","sgyros","pilzrahm","reis","paprika"],
+["Gyros-Wraps mit Tzatziki","gr","sgyros","tzatziki","wraps","tomatensalat"],
+["Halloumi mit Couscous & Gemüse","gr veggie","halloumi","tzatziki","couscous","paprika","zucchini"],
+["Hähnchen mit Tomate-Feta & Bulgur","gr","hbrust","tomatenfeta","bulgur","zucchini"],
+["Nackensteak mit Paprikasoße & Djuvec-Reis","gr","nacken","paprikasosse","tomatenreis","paprika"],
+["Hackbällchen mit Knobi-Dip & Tomatenreis","gr","baellchen","knobidip","tomatenreis","tomatensalat"],
+["Hähnchen mit Knobi-Dip & Couscous","gr","hbrust","knobidip","couscous","gurkensalat"],
+["Lachs mit Tzatziki & Couscous","gr fisch","lachs","tzatziki","couscous","tomatensalat"]];
+const cid=(m,s,sd,v)=>"c:"+m+"."+s+"."+sd+"."+[...(v||[])].sort().join("+");
+const PNAME={},PTAG={};
+const PRESETS=PRE.map(([n,t,m,s,sd,...v])=>{const id=cid(m,s,sd,v);PNAME[id]=n;PTAG[id]=t.split(" ");return {id,n,m}});
+const CC=new Map();
+function combo(c){
+  if(CC.has(c))return CC.get(c);
+  const [m,s,sd,v]=c.slice(2).split(".");const M=bf("main",m),SA=bf("sauce",s),SD=bf("side",sd);
+  if(!M||!SA||!SD)return null;
+  const V=(v?v.split("+"):[]).map(x=>bf("veg",x)).filter(Boolean),parts=[M,SA,SD,...V],ing={};
+  parts.forEach(p=>p.i.forEach(([i,n,o])=>{const e=ing[i];if(!e)ing[i]=[i,n,o?1:0];else{e[1]=i==="pilze"?Math.max(e[1],n):e[1]+n;e[2]=e[2]&&o?1:0}}));
+  ing.oel=["oel",0,0];ing.salz=["salz",0,0];ing.pfeffer=["pfeffer",0,0];
+  let L=[];parts.forEach(p=>(p.st||[]).forEach(x=>L.push([x[0],x[1]])));
+  if(M.m==="schmor")L=L.map(([ph,x])=>ph===0?[3.6,["Rechtzeitig vor Ende: "+x[0].charAt(0).toLowerCase()+x[0].slice(1),x[1],x[2],x[3],x[4]]]:[ph,x]);
+  if(ing.zwiebel&&SA.i.some(x=>x[0]==="zwiebel"))L.push([2,ZW]);
+  if(ing.knoblauch&&SA.i.some(x=>x[0]==="knoblauch")&&SA.f!=="kalt"&&SA.f!=="pur")L.push([2.5,KN]);
+  L.push([6,FIN]);L.sort((a,b)=>a[0]-b[0]);
+  const seen=new Set(),st=[];L.forEach(([,x])=>{if(!seen.has(x[0])){seen.add(x[0]);st.push(x)}});
+  const prep=[...new Set([...(M.m==="paniert"?["Panierstraße: drei Teller mit Mehl, verquirlten Eiern und Paniermehl"]:[]),...(M.m==="baellchen"||M.m==="frikaself"?["2 Scheiben Toast in Wasser einweichen und ausdrücken"]:[]),...parts.flatMap(p=>p.prep||[])])];
+  const sc=sScore(M,SA),dc=sdScore(M,SA,SD),vs=V.map(x=>vScore(M,SA,SD,x));
+  const bad=[];if(sc<0)bad.push(M.n+" + "+SA.n);if(dc<0)bad.push(SA.n+" + "+SD.n);V.forEach((x,k)=>{if(vs[k]<0)bad.push(x.n+" + "+SA.n)});
+  const top=sc>=3&&dc>=2&&!bad.length;
+  const inS=["geschn","kruemel","baellchen","scheiben","mix","egg","schmor","none","tofu"].includes(M.m)&&!["kalt","pur"].includes(SA.f);
+  let n=PNAME[c];
+  if(!n){const sp=SA.id==="ohne"?"":(inS?" in ":" mit ")+SA.as;n=(M.id==="veggie"?(SA.id==="ohne"?"Gemüse":SA.as):M.n+sp)+(SD.id==="ohne"?"":(sp&&!inS?" & ":" mit ")+SD.n)+(V.length?" und "+V.map(x=>x.n).join(", "):"");if(M.id==="veggie"&&SA.id!=="ohne")n="Gemüse in "+n}
+  const early=L.filter(x=>x[0]<1).reduce((a,x)=>a+x[1][1],0),rest=L.filter(x=>x[0]>=1&&x[0]<6).reduce((a,x)=>a+x[1][1],0);
+  const t=["baukasten",...(PTAG[c]||[])];if(M.a==="fisch")t.push("fisch");if(M.a==="ohne")t.push("veggie");
+  const o={id:c,n,e:M.id==="veggie"?SA.e:M.e,p:4,min:Math.max(early,Math.round(rest*.75))+10,t,keep:2,ing:Object.values(ing),prep:prep.length?prep:["Alles bereitstellen"],st,
+    tip:bad.length?"Mutige Kombi 😄 ("+bad.join(", ")+") – kann trotzdem schmecken!":top?"👨‍🍳 Klassiker – passt perfekt zusammen.":"Passt gut zusammen.",bad,top,combo:1,preset:!!PNAME[c],
+    k:(n+" "+parts.map(p=>p.k||"").join(" ")).toLowerCase(),need:parts.map(p=>p.need).filter(Boolean)};
+  CC.set(c,o);return o;
+}
+const getR=id=>!id?null:id.startsWith("c:")?combo(id):R.find(x=>x.id===id);
+const PR=()=>PRESETS.map(p=>combo(p.id)).filter(Boolean);
+function smartCombos(){const out=[];
+  BK.main.filter(okC).forEach(m=>{BK.sauce.filter(okC).map(s=>[s,sScore(m,s)]).filter(x=>x[1]>=1).sort((a,b)=>b[1]-a[1]).slice(0,4).forEach(([s])=>{
+    BK.side.filter(okC).map(d=>[d,sdScore(m,s,d)]).filter(x=>x[1]>=1).sort((a,b)=>b[1]-a[1]).slice(0,2).forEach(([d])=>{
+      out.push(cid(m.id,s.id,d.id,[]));BK.veg.filter(okC).map(v=>[v,vScore(m,s,d,v)]).filter(x=>x[1]>=1.5).sort((a,b)=>b[1]-a[1]).slice(0,2).forEach(([v])=>out.push(cid(m.id,s.id,d.id,[v.id])))})})});
+  return [...new Set([...PRESETS.map(p=>p.id),...out])].map(combo).filter(Boolean)}
+
+
+const TAGS=[["alle","Alle"],["kann","✅ Kann ich kochen"],["deal","🏷️ Angebote"],["schnell","⚡ Schnell"],["guenstig","💶 Günstig"],["de","🇩🇪 Deutsch & Oma"],["it","🇮🇹 Italienisch"],["asia","🌏 Asiatisch"],["mex","🌮 Mexikanisch"],["gr","🇬🇷 Griechisch & Orient"],["fisch","🐟 Fisch"],["veggie","🥦 Vegetarisch"],["suppe","🍲 Suppen & Eintöpfe"],["auflauf","🧀 Aufläufe"],["suess","🥞 Süßes"],["fav","⭐ Favoriten"]];
+
+/* ---------- Tipps ---------- */
+const TIPS={
+tErsatz:[["Keine Sahne","Milch + 1 EL Butter, oder Schmand mit etwas Wasser."],["Kein Schmelzkäse","Streukäse + Schuss Sahne, bei kleiner Hitze einrühren."],["Kein Lauch","Mehr Zwiebeln nehmen."],["Keine Brühe","Salz, Pfeffer, Paprikapulver und ein Löffel Tomatenmark."],["Keine passierten Tomaten","Gehackte Dosentomaten zerdrücken, oder Tomatenmark mit Wasser."],["Kein frischer Knoblauch","½ TL Knoblauchpulver pro Zehe."],["Kein Hack","Bockwurst oder Frikadellen klein schneiden."],["Keine Nudeln","Spätzle, Reis oder Kartoffeln."],["Kein Reis","Nudeln oder Kartoffeln."]],
+tSchnitt:[["Kleines Messer","Ziehen statt drücken, und das Gemüse immer flach aufs Brett legen, damit nichts wegrollt."],["Zwiebel","Längs durch die Wurzel halbieren, schälen, Wurzel dran lassen. Längs einschneiden, dann quer – die Würfel fallen von selbst."],["Knoblauch","Zehe mit der flachen Messerseite andrücken, Schale fällt ab. Erst in Scheiben, dann quer hacken."],["Paprika","Deckel abschneiden, Kerngehäuse rausdrehen, aufschneiden, flach hinlegen, Streifen, dann Würfel."],["Pilze","Mit Küchentuch abreiben statt waschen, Stielende ab, in Scheiben."],["Lauch","Längs halbieren, unter Wasser auffächern (Sand!), dann in Ringe."],["Karotten","Schälen und reiben ist schneller als würfeln."],["Messer schärfen","Klinge ein paar Mal schräg über den rauen Ring unter einer Kaffeetasse ziehen."]],
+tGewuerz:[["Oma-Geschmack","Tomatenmark anrösten + Prise Zucker + Paprikapulver + Brühe."],["Paprikapulver","Gulasch, Hack, Hähnchen, Kartoffeln."],["Oregano","Alles mit Tomate."],["Prise Zucker","Nimmt Tomaten die Säure."],["Muskat","Püree und Käsesoßen."],["Pfeffer","Erst am Ende, dann schmeckt er frischer."],["Brühe","Ist salzig – erst am Schluss nachsalzen."]],
+tFrost:[["Bolognese, Chili, Gulasch","Bis 3 Monate, ohne Nudeln oder Reis."],["Suppen mit Käse/Sahne","Geht, kann leicht flocken – beim Aufwärmen gut rühren."],["Rohes Hack","Am Kauftag einfrieren, flach im Beutel."],["Brot","Scheibenweise einfrieren, direkt toasten."],["Gekochte Kartoffeln","Lieber nicht, werden mehlig."],["Auftauen","Über Nacht im Kühlschrank."]],
+tSos:[["Zu salzig","Wasser oder Sahne dazu, rohe Kartoffelstücke mitkochen und rausnehmen."],["Zu dünn","Offen einkochen, Käse einrühren oder 1 TL Mehl in kaltem Wasser verrühren und rein."],["Zu dick","Schluckweise Wasser."],["Angebrannt","NICHT umrühren! Oberen Teil in einen neuen Topf, Boden liegen lassen."],["Zu sauer","Prise Zucker."],["Fade","Salz! Dann Brühe, Pfeffer, Tomatenmark."],["Fleisch wird grau","Topf zu voll oder zu kalt – höher stellen, Saft verkochen lassen."],["Käse klumpt","Hitze runter, Schuss Sahne, kräftig rühren."]]
+};
+
+/* ---------- Illustrationen ---------- */
+function rng(seed){let h=2166136261;for(const c of seed)h=Math.imul(h^c.charCodeAt(0),16777619);return()=>{h=Math.imul(h^h>>>15,2246822507);h=Math.imul(h^h>>>13,3266489909);return((h^=h>>>16)>>>0)/4294967296}}
+const TOP={hack:["#7b4a2e","crumb"],gyros:["#a8653a","strip"],haehnchen:["#e3b277","strip"],schenkel:["#c9853f","leg"],bockwurst:["#d9826e","slice"],frikadellen:["#8a5532","patty"],gulasch:["#6e3b24","chunk"],speck:["#e08a78","cube"],schinken:["#f2a7a2","cube"],salami:["#c0394a","slice"],
+paprika:["#3aa35c","piece"],pilze:["#c9a27e","mush"],karotte:["#f08a2c","cube"],lauch:["#a6d46a","ring"],zucchini:["#6fae4b","slice"],mais:["#f6c935","dot"],erbsen:["#7cc24f","dot"],brokkoli:["#3f8f3a","floret"],
+kidney:["#8b2b2b","bean"],eier:["#fff","egg"],streukaese:["#f6d15c","shred"],tortellini:["#f1d28c","dump"],gnocchi:["#efd08e","dump"],tomate:["#e94a3a","piece"],gurke:["#7fbf5a","slice"],suppengruen:["#8fc45a","cube"],
+haehnchenbrust:["#e3b277","strip"],minutenschnitzel:["#e0b26a","patty"],fluegel:["#c9853f","leg"],puteministeak:["#e8c08a","patty"],putengeschn:["#e8c08a","strip"],putenschnitzel:["#d9a85a","patty"],schweineschnitzel:["#d9a85a","patty"],kotelett:["#b9784a","patty"],schweinegulasch:["#8a4a2a","chunk"],schweinefilet:["#c9845a","slice"],nacken:["#a0603a","patty"],bauch:["#e8b38f","chunk"],rindergulasch:["#6e3b24","chunk"],huefte:["#7a3b28","patty"],rouladen:["#6e3b24","patty"],rinderhack:["#6b3a22","crumb"],beinscheibe:["#6e3b24","patty"],kalbsschnitzel:["#e0b26a","patty"],kalbsgeschn:["#e5c39a","strip"],bratwurst:["#c9734a","strip"],wiener:["#e09a7a","strip"],leberkaese:["#e7a08f","chunk"],lachs:["#f08a6a","patty"],seelachs:["#f2efe6","patty"],fischstaebchen:["#e0a03a","strip"],thunfisch:["#c9a08a","crumb"],halloumi:["#f3e3b4","cube"],tofu:["#f5f0e1","cube"],aubergine:["#6b3b6b","piece"],blumenkohl:["#f4efe2","floret"],rosenkohl:["#6fae4b","floret"],bohnen:["#4f9a3a","strip"],rahmspinat:["#2f6b2f","dot"],erbsenmoehren:["#f08a2c","dot"],kichererbsen:["#e3c27a","dot"],feta:["#ffffff","cube"],mozzarella:["#ffffff","slice"],wirsing:["#9fcf6a","ring"],kloesse:["#efe3c5","dump"],semmelknoedel:["#e3cfa0","dump"],pommes:["#f3c34a","strip"],kroketten:["#d9a04a","strip"],roesti:["#e3b25a","patty"],ananas:["#f6d64a","cube"],fruehlingszwiebel:["#6fbf4a","ring"],weisskohl:["#e8eec9","shred"],eisberg:["#a6d46a","piece"],gewuerzgurke:["#6f9a3a","slice"]};
+function blob(cx,cy,rx,ry,R,fill,stroke){const n=10,p=[];for(let i=0;i<n;i++){const a=i/n*Math.PI*2,k=.86+R()*.26;p.push([cx+Math.cos(a)*rx*k,cy+Math.sin(a)*ry*k])}
+  let d="M"+((p[0][0]+p[n-1][0])/2).toFixed(1)+" "+((p[0][1]+p[n-1][1])/2).toFixed(1);for(let i=0;i<n;i++){const a=p[i],b=p[(i+1)%n];d+=" Q"+a[0].toFixed(1)+" "+a[1].toFixed(1)+" "+((a[0]+b[0])/2).toFixed(1)+" "+((a[1]+b[1])/2).toFixed(1)}
+  return '<path d="'+d+'Z" fill="'+fill+'"'+(stroke?' stroke="'+stroke+'" stroke-width="1"':'')+'/>'}
+function shape(t,c,x,y,R){const r=(R()*180).toFixed(0),T=' transform="translate('+x.toFixed(1)+' '+y.toFixed(1)+') rotate('+r+')"';
+  switch(t){
+  case "crumb":return '<g'+T+'><circle r="2.8" fill="'+c+'"/><circle cx="2.6" cy="1.4" r="1.8" fill="'+c+'"/></g>';
+  case "strip":return '<rect'+T+' x="-6" y="-2.2" width="12" height="4.4" rx="2.2" fill="'+c+'" stroke="#0002" stroke-width=".6"/>';
+  case "slice":return '<g'+T+'><circle r="4.4" fill="'+c+'"/><circle r="2.8" fill="#fff4" /></g>';
+  case "patty":return '<ellipse'+T+' rx="10" ry="6.5" fill="'+c+'" stroke="#5a3520" stroke-width="1"/>';
+  case "chunk":return '<rect'+T+' x="-4" y="-3.5" width="8" height="7" rx="2.5" fill="'+c+'"/>';
+  case "cube":return '<rect'+T+' x="-2.6" y="-2.6" width="5.2" height="5.2" rx="1.4" fill="'+c+'"/>';
+  case "piece":return '<rect'+T+' x="-4" y="-1.8" width="8" height="3.6" rx="1.8" fill="'+(R()>.5?c:"#e2483d")+'"/>';
+  case "mush":return '<g'+T+'><path d="M-4.5 0a4.5 3.6 0 0 1 9 0z" fill="'+c+'"/><rect x="-1.3" y="-.2" width="2.6" height="3.4" rx="1" fill="#efe1cf"/></g>';
+  case "ring":return '<circle'+T+' r="3.4" fill="none" stroke="'+c+'" stroke-width="1.8"/>';
+  case "dot":return '<circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="1.9" fill="'+c+'"/>';
+  case "floret":return '<g'+T+'><rect x="-1" y="0" width="2" height="4" fill="#79b85a"/><circle cx="-2.5" r="2.6" fill="'+c+'"/><circle cx="2.5" r="2.6" fill="'+c+'"/><circle cy="-2.4" r="2.8" fill="'+c+'"/></g>';
+  case "bean":return '<ellipse'+T+' rx="4" ry="2.3" fill="'+c+'"/>';
+  case "egg":return '<g'+T+'><ellipse rx="7" ry="5" fill="#fff" stroke="#0001"/><circle r="3" fill="#ffbf2e"/></g>';
+  case "shred":return '<path'+T+' d="M-3.5 0h7" stroke="'+c+'" stroke-width="1.7" stroke-linecap="round"/>';
+  case "dump":return '<g'+T+'><ellipse rx="5.5" ry="3.8" fill="'+c+'" stroke="#c9a25a" stroke-width=".8"/></g>';
+  case "leg":return '<g'+T+'><rect x="4" y="-1.6" width="9" height="3.2" rx="1.6" fill="#f6ead8"/><ellipse rx="9" ry="7" fill="'+c+'"/><ellipse cx="-2" cy="-2" rx="4" ry="2" fill="#fff3"/></g>';
+  }return ""}
+const ART=new Map();
+function dishSVG(r){
+  if(ART.has(r.id))return ART.get(r.id);
+  const R=rng(r.id),ids=r.ing.map(x=>x[0]),has=i=>ids.includes(i),N=r.n.toLowerCase();
+  const soup=!r.combo&&/suppe|eintopf|chili|gulasch|wikinger|bauerntopf/.test(N)&&!/mit nudeln|mit reis|mit kartoffeln|mit püree|mit spätzle|mit gnocchi|mit brot/.test(N)||(r.combo?false:has("bruehe")&&/topf/.test(N));
+  let sauce=null;
+  if(has("rotwein"))sauce="#6a2430";else if(has("bbqsauce"))sauce="#7a2e1a";else if(has("hollandaise"))sauce="#f4d35e";else if(has("ananas"))sauce="#f08a3a";else if(has("honig")&&has("soja"))sauce="#6b3a1e";else if(has("kokosmilch"))sauce="#f0c24a";else if(has("butter")&&has("mehl")&&has("milch")&&!has("eier"))sauce="#f7f0dc";else if(has("joghurt")&&has("gurke"))sauce="#f2f4ec";else if(has("quark"))sauce="#f7f4ea";else if(has("sossenpulver"))sauce="#7a4a2a";else if(has("senf")&&has("sahne"))sauce="#ecc957";else if(has("curry"))sauce="#e3a520";
+  else if(has("passiert")||has("dosentomate"))sauce=has("sahne")?"#e98667":has("schmelzkaese")?"#ef8a4a":has("paprikapulver")&&has("bruehe")?"#c4402a":"#e0482f";
+  else if(has("schmelzkaese"))sauce="#f2d27a";else if(has("sahne"))sauce=has("pilze")?"#e8d3b5":"#f3e2c0";else if(has("sauerkraut"))sauce=null;
+  else if(has("gulasch"))sauce="#7a3a22";else if(soup)sauce="#e2b46a";
+  const bowlC=["#e07a4f","#4fa3a0","#e9b949","#5b8fd9","#d9667f"][Math.floor(R()*5)];
+  let s='<svg viewBox="0 0 120 120" role="img" aria-label="'+esc(r.n)+'"><circle cx="60" cy="60" r="58" fill="'+["#fff0c2","#ffe0d8","#d9f3e3","#dcecff","#efe4ff"][Math.floor(R()*5)]+'"/>';
+  const steam='<g data-steam fill="none" stroke="#d9b49a" stroke-width="2.4" stroke-linecap="round" opacity=".85"><path d="M46 30q-5-6 0-12t0-12"/><path d="M60 26q-5-6 0-12t0-12"/><path d="M74 30q-5-6 0-12t0-12"/></g>';
+  let cx=60,cy=66,rx=26,ry=15,base="";
+  if(soup){
+    s+='<ellipse cx="60" cy="96" rx="36" ry="6" fill="#0001"/><path d="M20 56q2 38 40 38t40-38z" fill="'+bowlC+'"/><path d="M26 74q34 10 68 0" stroke="#fff6" stroke-width="3" fill="none"/>'+
+       '<ellipse cx="60" cy="56" rx="40" ry="12" fill="'+bowlC+'"/><ellipse cx="60" cy="56" rx="36" ry="9.5" fill="'+(sauce||"#e2b46a")+'"/>';
+    cx=60;cy=56;rx=30;ry=7.5;
+    if(has("nudeln"))for(let i=0;i<6;i++)base+='<path d="M'+(36+R()*40).toFixed(0)+' '+(52+R()*8).toFixed(0)+'q4-3 8 0t8 0" stroke="#f3cf6b" stroke-width="2" fill="none" stroke-linecap="round"/>';
+    if(has("kartoffel"))for(let i=0;i<5;i++)base+='<rect x="'+(34+R()*48).toFixed(0)+'" y="'+(51+R()*7).toFixed(0)+'" width="6" height="5" rx="1.5" fill="#ead08a"/>';
+    if(has("reis")&&!has("nudeln"))for(let i=0;i<14;i++)base+='<ellipse cx="'+(36+R()*48).toFixed(0)+'" cy="'+(51+R()*9).toFixed(0)+'" rx="1.6" ry=".9" fill="#fffaf0"/>';
+  } else {
+    s+='<ellipse cx="60" cy="72" rx="50" ry="31" fill="#0000000d"/><ellipse cx="60" cy="67" rx="49" ry="30" fill="#fff"/><ellipse cx="60" cy="67" rx="41" ry="24" fill="#f6eee4"/><ellipse cx="60" cy="67" rx="49" ry="30" fill="none" stroke="#0000000f"/>';
+    const starch=has("nudeln")||has("bandnudeln")||has("mienudeln")||has("lasagneplatten")?"n":has("spaetzle")||has("schupfnudeln")?"s":has("reis")||has("milchreis")||has("couscous")||has("bulgur")||has("griess")?"r":has("gnocchi")||has("tortellini")||has("kloesse")||has("semmelknoedel")?"g":has("mehl")&&has("eier")&&has("milch")&&!has("paniermehl")&&!r.combo?"p":has("kartoffel")?(has("milch")&&has("butter")?"m":"k"):has("wraps")?"w":has("toast")||has("baguette")?"b":"";
+    if(starch==="n"){base+=blob(56,68,30,17,R,"#f3d27a");for(let i=0;i<12;i++){const x=32+R()*46,y=58+R()*18;base+='<path d="M'+x.toFixed(0)+' '+y.toFixed(0)+'q5-'+(3+R()*3).toFixed(0)+' 10 0t10 0" stroke="#dfb24a" stroke-width="1.6" fill="none" stroke-linecap="round"/>'}cx=62;cy=62;rx=17;ry=10}
+    else if(starch==="s"){base+=blob(56,68,30,17,R,"#f2cf62");for(let i=0;i<18;i++)base+='<path d="M'+(32+R()*46).toFixed(0)+' '+(58+R()*18).toFixed(0)+'q2-2 4 0" stroke="#d9a93a" stroke-width="1.6" fill="none"/>';cx=62;cy=64;rx=18;ry=10}
+    else if(starch==="r"){base+=blob(42,67,20,14,R,"#fffaf0","#0000000d");for(let i=0;i<22;i++)base+='<ellipse cx="'+(28+R()*28).toFixed(0)+'" cy="'+(58+R()*18).toFixed(0)+'" rx="1.7" ry=".9" fill="#efe4d0"/>';cx=74;cy=66;rx=20;ry=14}
+    else if(starch==="k"){for(let i=0;i<4;i++){const x=30+i%2*14+R()*4,y=60+Math.floor(i/2)*12;base+='<ellipse cx="'+x.toFixed(0)+'" cy="'+y+'" rx="8" ry="6" fill="#e9c47c"/><ellipse cx="'+(x-2).toFixed(0)+'" cy="'+(y-2)+'" rx="3" ry="1.6" fill="#fff6"/>'}cx=78;cy=66;rx=18;ry=13}
+    else if(starch==="m"){base+=blob(40,67,18,13,R,"#f4e2ab");base+='<path d="M34 64q6-6 12 0" stroke="#e2c47a" stroke-width="1.6" fill="none"/><rect x="38" y="58" width="5" height="4" rx="1" fill="#ffe27a"/>';cx=76;cy=66;rx=19;ry=13}
+    else if(starch==="g"){for(let i=0;i<9;i++)base+=shape("dump",has("tortellini")?"#f1d28c":"#efd08e",36+R()*46,58+R()*18,R);cx=60;cy=66;rx=26;ry=14}
+    else if(starch==="p"){for(let i=0;i<4;i++)base+='<ellipse cx="60" cy="'+(74-i*5)+'" rx="30" ry="10" fill="'+(i%2?"#e7b35a":"#f0c46c")+'" stroke="#c98d3a" stroke-width=".8"/>';cx=60;cy=56;rx=14;ry=4}
+    else if(starch==="w"){base+='<rect x="26" y="56" width="50" height="20" rx="10" fill="#f1dcae" transform="rotate(-12 50 66)"/><path d="M70 50l12 26" stroke="#e6c88c" stroke-width="2"/>';cx=72;cy=58;rx=10;ry=6}
+    else if(starch==="b"){base+='<path d="M24 60q0-12 12-12h10q12 0 12 12v16h-34z" fill="#d9a15c" stroke="#b97a3a" stroke-width="2"/><path d="M29 61q0-8 8-8h8q8 0 8 8v12h-24z" fill="#f3dca8"/>';cx=76;cy=66;rx=18;ry=14}
+    if(sauce&&starch!=="p")base+=blob(cx,cy,rx+3,ry+3,R,sauce);
+    if(has("rotkohl"))base+=blob(84,58,11,8,R,"#7a2f6b");
+    if(has("sauerkraut"))base+=blob(82,58,12,8,R,"#efe6b4");
+  }
+  s+=base;
+  const tops=ids.filter(i=>TOP[i]&&!(i==="eier"&&(has("mehl")||has("milchreis")))&&!(i==="streukaese"&&false));
+  tops.forEach(i=>{const[c,t]=TOP[i];const n=t==="patty"||t==="leg"?2:t==="egg"?2:t==="dot"?7:t==="shred"?8:4;
+    for(let k=0;k<n;k++){const a=R()*Math.PI*2,d=Math.sqrt(R());s+=shape(t,c,cx+Math.cos(a)*d*rx*.85,cy+Math.sin(a)*d*ry*.8,R)}});
+  if(has("roestzwiebeln"))for(let k=0;k<5;k++)s+=shape("shred","#b8742e",cx+(R()-.5)*rx,cy+(R()-.5)*ry,R);
+  s+=steam+'</svg>';ART.set(r.id,s);return s;
+}
+const SCENE={
+pot:'<svg viewBox="0 0 160 130" aria-hidden="true"><ellipse cx="80" cy="120" rx="70" ry="8" fill="#0000000f"/><rect x="18" y="106" width="124" height="10" rx="5" fill="#3c2c24"/><circle cx="54" cy="111" r="3" fill="#ff7a5f"/><circle cx="106" cy="111" r="3" fill="#ffb627"/><path d="M38 58h84v38q0 12-12 12H50q-12 0-12-12z" fill="#ec5a3f"/><path d="M44 70h72" stroke="#fff5" stroke-width="4" stroke-linecap="round"/><rect x="26" y="62" width="14" height="7" rx="3.5" fill="#c9442d"/><rect x="120" y="62" width="14" height="7" rx="3.5" fill="#c9442d"/><ellipse cx="80" cy="56" rx="46" ry="8" fill="#d9472f"/><path d="M42 54q38-14 76 0" fill="#ffd4b8"/><circle cx="80" cy="44" r="5" fill="#c9442d"/><g data-steam fill="none" stroke="#f3c7a8" stroke-width="3" stroke-linecap="round"><path d="M64 34q-6-7 0-14t0-14"/><path d="M80 28q-6-7 0-14t0-14"/><path d="M96 34q-6-7 0-14t0-14"/></g><path d="M126 30l-22 50" stroke="#c88a4f" stroke-width="5" stroke-linecap="round"/><ellipse cx="128" cy="26" rx="7" ry="10" fill="#d9a066" transform="rotate(24 128 26)"/><path d="M8 100q6-18 16-14t-2 18z" fill="#f08a2c"/><path d="M14 86q-2-8 4-10M18 86q3-7 8-7" stroke="#3aa35c" stroke-width="2.4" stroke-linecap="round"/><circle cx="148" cy="98" r="9" fill="#e94a3a"/><path d="M148 89q2-4 6-3" stroke="#3aa35c" stroke-width="2.4" stroke-linecap="round"/></svg>',
+fridge:'<svg viewBox="0 0 120 110" aria-hidden="true"><ellipse cx="54" cy="104" rx="44" ry="5" fill="#0000000f"/><rect x="18" y="6" width="56" height="96" rx="10" fill="#dcecff" stroke="#9cc0ea" stroke-width="2"/><rect x="24" y="14" width="44" height="80" rx="6" fill="#fff"/><path d="M24 40h44M24 64h44" stroke="#cfe0f5" stroke-width="2"/><circle cx="34" cy="32" r="6" fill="#e94a3a"/><rect x="44" y="22" width="9" height="16" rx="3" fill="#f6e7c8"/><rect x="56" y="26" width="8" height="12" rx="2" fill="#3aa35c"/><ellipse cx="38" cy="57" rx="9" ry="5" fill="#f6d15c"/><path d="M54 50q6 0 8 6t-8 6z" fill="#f08a2c"/><rect x="30" y="72" width="16" height="16" rx="3" fill="#ffd0c4"/><circle cx="56" cy="80" r="7" fill="#7cc24f"/><path d="M74 8l34 10v80l-34 6z" fill="#ffe9d6" stroke="#f3c7a8" stroke-width="2"/><rect x="80" y="44" width="4" height="22" rx="2" fill="#c9a27e"/></svg>',
+basket:'<svg viewBox="0 0 140 100" aria-hidden="true"><ellipse cx="70" cy="94" rx="56" ry="5" fill="#0000000f"/><path d="M40 40q30-36 60 0" fill="none" stroke="#c88a4f" stroke-width="5" stroke-linecap="round"/><circle cx="52" cy="38" r="10" fill="#e94a3a"/><path d="M64 22h12v18H64z" fill="#f6e7c8"/><path d="M80 40q6-20 18-12t-4 14z" fill="#3aa35c"/><path d="M24 42h92l-10 46q-1 6-7 6H41q-6 0-7-6z" fill="#ffb627"/><path d="M34 54h72M38 68h64M44 82h52" stroke="#e39a10" stroke-width="3"/></svg>',
+done:'<svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="56" fill="#fff0c2"/><path d="M30 34l4 8 8 4-8 4-4 8-4-8-8-4 8-4z" fill="#ffb627"/><path d="M92 26l3 6 6 3-6 3-3 6-3-6-6-3 6-3z" fill="#ec5a3f"/><path d="M96 80l2 4 4 2-4 2-2 4-2-4-4-2 4-2z" fill="#2f9a5f"/><circle cx="60" cy="66" r="26" fill="#fff" stroke="#f3c7a8" stroke-width="2"/><path d="M48 66q12 14 24 0" stroke="#ec5a3f" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="51" cy="58" r="3" fill="#2e1f16"/><circle cx="69" cy="58" r="3" fill="#2e1f16"/></svg>'
+};
+
+/* ---------- Zustand ---------- */
+const pad=n=>String(n).padStart(2,"0");
+const ds=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const td=()=>ds(new Date());
+const pd=s=>{const[a,b,c]=s.split("-").map(Number);return new Date(a,b-1,c)};
+const diff=(a,b)=>Math.round((pd(b)-pd(a))/864e5);
+const addD=(s,n)=>{const d=pd(s);d.setDate(d.getDate()+n);return ds(d)};
+const eur=n=>(Math.round(n*100)/100).toFixed(2).replace(".",",")+" €";
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const KEY="kuehlschrank-koch-v1";
+
+function fresh(){
+  const t=td(),f={};
+  ["tomatenmark","streukaese","zwiebel","knoblauch","roestzwiebeln","mayo","maggi_wg","maggi_hg","oel","salz","pfeffer","paprikapulver","zucker","bruehe"].forEach(id=>f[id]={d:t,q:basic(id)?1:size(id)});
+  return {v:1,savedAt:0,fridge:f,shop:{items:[],budget:15,pfand:0},prices:{},
+    deals:[["Hackfleisch gemischt 500 g","hack",3.49],["Hähnchen-Geschnetzeltes 400 g","haehnchen",3.79],["Mais-Hähnchenschenkel 1,1 kg","schenkel",3.99],["Frikadellen 500 g","frikadellen",2.49],["Rotkohl 1 kg","rotkohl",0.99],["Paprika-Mix 500 g","paprika",1.89],["Braune Champignons 400 g","pilze",1.79],["Bockwurst 1 kg (nur manche Filialen)","bockwurst",4.99]].map(([n,id,p])=>({n,id,p,u:"2026-12-12"})),
+    prof:{ppd:2,knobi:"viel",ofen:1,form:0,no:["linsen","erbsen"]},
+    fav:[],rate:{},hist:[],left:[],plan:[],theme:"",rmode:"rez",bk:{},zsel:[]};
+}
+let S;
+try{S=JSON.parse(localStorage.getItem(KEY))||fresh()}catch(e){S=fresh()}
+const D=fresh();for(const k in D)if(S[k]===undefined)S[k]=D[k];migrate();
+
+let REF=null,busy=false,again=false,saveT=0;
+function save(){
+  S.savedAt=Date.now();
+  try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+  clearTimeout(saveT);saveT=setTimeout(push,800);
+}
+async function push(){
+  if(!REF)return; if(busy){again=true;return}
+  busy=true;
+  try{await REF.set({state:JSON.stringify(S)});setSync("☁️ gesichert")}catch(e){setSync("lokal gespeichert")}
+  busy=false; if(again){again=false;push()}
+}
+const setSync=t=>{document.getElementById("sync").textContent=t};
+const withTimeout=(p,ms)=>Promise.race([p,new Promise(r=>setTimeout(()=>r(null),ms))]);
+(async()=>{
+  try{
+    if(!window.claude||!claude.use)return;
+    const [db,user]=await Promise.all([claude.use("db"),claude.use("user")]);
+    if(!db||!user)return;
+    const uid=await withTimeout(user.id(),10000); if(!uid)return;
+    REF=db.collection("data/users/"+uid).doc("kochapp");
+    const r=await withTimeout(REF.get(),10000);
+    let d=r&&(typeof r.data==="function"?r.data():(r.data!==undefined?r.data:r));
+    if(d&&d.state){const rem=JSON.parse(d.state);
+      if((rem.savedAt||0)>(S.savedAt||0)){S=rem;for(const k in D)if(S[k]===undefined)S[k]=D[k];migrate();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}renderAll()}
+      else push();
+    } else push();
+    setSync("☁️ gesichert");
+  }catch(e){}
+})();
+
+/* ---------- Logik ---------- */
+const deal=id=>S.deals.find(x=>x.id===id&&x.u>=td());
+const price=id=>{const d=deal(id);if(d)return d.p;if(S.prices[id]!=null)return S.prices[id];return I[id]?I[id][3]:0};
+const qty=id=>{const f=S.fridge[id];return f?(f.q==null?size(id):f.q):0};
+const have=id=>!!S.fridge[id]&&(basic(id)||qty(id)>0);
+const left=id=>{const s=S.fridge[id];if(!s||!I[id])return 999;return I[id][5]-diff(s.d||td(),td())};
+function fAdd(id,q){const f=S.fridge[id];if(f){f.q=(f.q==null?size(id):f.q)+q}else S.fridge[id]={d:td(),q}}
+function fUse(id,q){if(basic(id))return;const f=S.fridge[id];if(!f)return;f.q=(f.q==null?size(id):f.q)-q;if(f.q<=0.001)delete S.fridge[id]}
+function migrate(){for(const k in S.fridge){const v=S.fridge[k];if(typeof v==="string")S.fridge[k]={d:v,q:basic(k)?1:size(k)}}if(S.bk&&!S.bk.a)S.bk={}}
+const allowed=r=>!(r.need||[]).some(n=>!S.prof[n])&&!r.ing.some(([id,,o])=>!o&&S.prof.no.includes(id));
+function calc(r,por){
+  por=por||r.p;const f=por/r.p;
+  const rows=r.ing.filter(([id,,o])=>!(o&&S.prof.no.includes(id))).map(([id,g,o])=>{
+    const b=basic(id);const need=b?0:rnd(id,g*f);const q=b?0:qty(id);
+    const ok=b?have(id):q>=need-1e-6;const short=b?0:Math.max(0,need-q);
+    const packs=b?(ok?0:1):Math.ceil(short/size(id)-1e-6);
+    return {id,need,q,o:!!o,b,have:ok,partial:!b&&q>0&&!ok,packs,pr:b?(ok?0:price(id)):packs*price(id),use:b?0:need/size(id)*price(id),deal:!!deal(id)};
+  });
+  const miss=rows.filter(x=>!x.o&&!x.have);
+  const total=rows.filter(x=>!x.o&&!x.b).reduce((a,x)=>a+x.use,0);
+  const buy=miss.reduce((a,x)=>a+x.pr,0);
+  return {rows,miss,total,buy,per:total/por,deal:rows.some(x=>x.deal&&!x.have)};
+}
+const status=c=>c.miss.length===0?'<span data-badge="ok">✅ Alles da</span>':c.miss.length<=2?'<span data-badge="warn">Fehlt: '+esc(c.miss.map(x=>nm(x.id)).join(", "))+'</span>':'<span data-badge="bad">Fehlen '+c.miss.length+' Sachen</span>';
+
+/* ---------- Navigation ---------- */
+const VIEWS=["start","kuehlschrank","rezepte","einkauf","angebote","mehr"];
+let rFilter="alle";
+function show(v){
+  if(!VIEWS.includes(v))v="start";
+  document.querySelectorAll("main>section").forEach(s=>{if(s.id===v)s.setAttribute("data-on","");else s.removeAttribute("data-on")});
+  document.querySelectorAll("nav>button").forEach(b=>{if(b.dataset.to===v||(v==="angebote"&&b.dataset.to==="einkauf"))b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
+  if(location.hash!=="#"+v)history.replaceState(null,"","#"+v);
+  render(v);scrollTo(0,0);
+}
+addEventListener("hashchange",()=>show(location.hash.slice(1)));
+
+/* ---------- Start ---------- */
+function rStart(){
+  const pa=document.getElementById("potArt");if(pa)pa.outerHTML=SCENE.pot;
+  const h=new Date().getHours();
+  document.getElementById("hello").textContent=h<11?"Guten Morgen! Was gibt's heute?":h<17?"Na, Hunger?":"Guten Abend – was kochen wir?";
+  document.getElementById("today").textContent=new Date().toLocaleDateString("de-DE",{weekday:"long",day:"numeric",month:"long"});
+  const ok=ALL().filter(r=>allowed(r)&&calc(r).miss.length===0);
+  document.getElementById("qCan").textContent=ok.length;
+  const warn=Object.keys(S.fridge).filter(id=>left(id)<=2).sort((a,b)=>left(a)-left(b));
+  document.getElementById("qWarn").textContent=warn.length;
+  document.getElementById("qDeal").textContent=S.deals.filter(d=>d.u>=td()).length;
+  const wc=document.getElementById("warnCard");wc.hidden=!warn.length;
+  document.getElementById("warnList").innerHTML=warn.map(id=>{const l=left(id);const use=ALL().filter(r=>allowed(r)&&r.ing.some(x=>x[0]===id)).slice(0,1)[0];
+    return '<li><b data-ico>'+ic(id)+'</b><div><b>'+esc(nm(id))+'</b><br><span data-muted>'+(l<0?"abgelaufen – lieber checken":l===0?"heute verbrauchen":l===1?"morgen verbrauchen":"noch 2 Tage")+'</span></div>'+(use?'<button data-act="recipe" data-id="'+esc(use.id)+'">'+use.e+' Idee</button>':'')+'</li>'}).join("");
+  const lc=document.getElementById("leftCard");const L=S.left.filter(x=>x.n>0),P=S.plan;lc.hidden=!L.length&&!P.length;
+  document.getElementById("leftList").innerHTML=P.map((p,i)=>{const r=getR(p.rid);return r?'<li><b data-ico>'+r.e+'</b><div><b>'+esc(r.n)+'</b><br><span data-muted>geplant · '+p.por+' Portionen</span></div><button data-primary data-act="cookPlan" data-i="'+i+'">Kochen</button><button data-act="unplan" data-i="'+i+'" aria-label="Entfernen">✕</button></li>':""}).join("")+
+  L.map((x,i)=>{const r=getR(x.rid);const d=diff(td(),x.until);return '<li><b data-ico>'+(r?r.e:"🍲")+'</b><div><b>'+x.n+'× '+esc(r?r.n:"Reste")+'</b><br><span data-muted>'+(d<0?"⚠️ zu alt – lieber weg":d===0?"heute essen!":"hält noch "+d+(d===1?" Tag":" Tage"))+'</span></div><button data-act="eat" data-i="'+S.left.indexOf(x)+'">−1 gegessen</button></li>'}).join("");
+}
+function plan(){
+  const bud=+document.getElementById("pBud").value||15,days=+document.getElementById("pDays").value||2;
+  const por=Math.max(2,Math.round(days*S.prof.ppd));
+  const list=ALL().filter(allowed).map(r=>({r,c:calc(r,por)})).filter(x=>x.c.buy<=bud).sort((a,b)=>(a.c.buy-(a.c.deal?.5:0))-(b.c.buy-(b.c.deal?.5:0))).slice(0,5);
+  document.getElementById("planOut").innerHTML=list.length?list.map(({r,c})=>'<li><b data-ico>'+r.e+'</b><div><b>'+esc(r.n)+'</b><br><span data-muted>'+por+' Portionen · einkaufen: <b>'+eur(c.buy)+'</b>'+(c.deal?' · 🏷️':'')+'</span></div><button data-primary data-act="planAdd" data-id="'+esc(r.id)+'" data-por="'+por+'" data-bud="'+bud+'">Planen</button></li>').join(""):'<li><div>Mit dem Budget wird es knapp – probier einen Tag weniger oder schau bei „Günstig“.</div></li>';
+}
+
+/* ---------- Kühlschrank ---------- */
+function rFridge(){
+  const ids=Object.keys(S.fridge);
+  if(!ids.length){document.getElementById("fridge").innerHTML='<article data-scene>'+SCENE.fridge+'<p>Dein Kühlschrank ist leer. Tipp auf „＋ Zutat“ oder schließ einen Einkauf ab.</p></article>';return}
+  const g={};ids.forEach(id=>{const k=I[id]?I[id][2]:6;(g[k]=g[k]||[]).push(id)});
+  document.getElementById("fridge").innerHTML=Object.keys(GANG).filter(k=>g[k]).map(k=>'<h3>'+GANG[k]+'</h3><div data-tiles>'+g[k].sort((a,b)=>left(a)-left(b)).map(id=>{const l=left(id);
+    const st=l<=0?"bad":l<=2?"warn":"";const tx=basic(id)?"Vorrat ✓":(I[id]?fmtQ(id,qty(id)):"")+(l<0?" · abgelaufen":l===0?" · heute weg":l>60?"":" · noch "+l+" T.");
+    return '<button data-act="item" data-id="'+esc(id)+'"'+(st?' data-state="'+st+'"':'')+'><b>'+ic(id)+'</b>'+esc(nm(id))+'<i>'+tx+'</i></button>'}).join("")+'</div>').join("");
+}
+function itemDlg(id){
+  const b=document.getElementById("itemBody");
+  b.innerHTML='<header><h2>'+ic(id)+' '+esc(nm(id))+'</h2><button data-act="close" aria-label="Schließen">✕</button></header>'+
+  '<div data-row><label data-grow>Gekauft am<input type="date" id="itDate" value="'+(S.fridge[id].d||td())+'"></label>'+(basic(id)?'<input type="hidden" id="itQty" value="1">':'<label data-grow>Menge ('+esc(I[id]?unit(id):"Stk")+')<input id="itQty" type="number" inputmode="decimal" min="0" step="'+(I[id]&&metric(id)?10:.5)+'" value="'+qty(id)+'"></label>')+'</div>'+
+  (I[id]&&!basic(id)?'<p data-muted>Hält etwa '+I[id][5]+' Tage. Im Zweifel: anschauen, riechen, anfassen. Schleimig, Schimmel oder komischer Geruch → weg.</p>':'')+
+  '<div data-row><button data-green data-grow data-act="itSave" data-id="'+esc(id)+'">Speichern</button></div>'+
+  '<div data-row><button data-ghost data-grow data-act="itGone" data-id="'+esc(id)+'">Aufgebraucht</button><button data-ghost data-grow data-act="itShop" data-id="'+esc(id)+'">🛒 Nachkaufen</button></div>'+
+  '<p data-muted>Rezepte damit:</p><div data-recipes>'+ALL().filter(r=>allowed(r)&&r.ing.some(x=>x[0]===id)).map(r=>({r,c:calc(r)})).sort((a,b)=>a.c.miss.length-b.c.miss.length).slice(0,5).map(x=>card(x.r)).join("")+'</div>';
+  document.getElementById("item").showModal();
+}
+
+/* ---------- Picker ---------- */
+let pMode="fridge";
+function pick(mode){pMode=mode;document.getElementById("pickTitle").textContent=mode==="fridge"?"Was hast du da?":"Auf die Liste";document.getElementById("pq").value="";rPick();document.getElementById("pick").showModal()}
+function rPick(){
+  const q=document.getElementById("pq").value.trim().toLowerCase();
+  const g={};Object.keys(I).filter(id=>!q||nm(id).toLowerCase().includes(q)).forEach(id=>(g[I[id][2]]=g[I[id][2]]||[]).push(id));
+  document.getElementById("pickBody").innerHTML=Object.keys(GANG).filter(k=>g[k]).map(k=>'<h3>'+GANG[k]+'</h3><div data-tiles>'+g[k].map(id=>{
+    const on=pMode==="fridge"?have(id):S.shop.items.some(x=>x.id===id);const n=pMode==="shop"?(S.shop.items.find(x=>x.id===id)||{}).n:0;
+    return '<button data-act="pickT" data-id="'+id+'" aria-pressed="'+on+'"><b>'+ic(id)+'</b>'+esc(nm(id))+'<i>'+(pMode==="shop"?(n?n+"× · ":"")+eur(price(id)):on?"✓ da":"")+'</i></button>'}).join("")+'</div>').join("")||'<p data-muted>Nichts gefunden – unten als eigenen Artikel hinzufügen.</p>';
+}
+
+/* ---------- Rezepte ---------- */
+const card=r=>{const c=calc(r);return '<button data-act="recipe" data-id="'+esc(r.id)+'"><b>'+dishSVG(r)+'</b><span><strong>'+(r.combo&&!r.preset?"🧩 ":"")+esc(r.n)+(S.fav.includes(r.id)?" ⭐":"")+'</strong><small>⏱ '+r.min+' Min · '+r.p+' Portionen · '+eur(c.per)+'/Portion'+(c.deal?' · 🏷️ Angebot':'')+'</small>'+status(c)+'</span></button>'};
+const STOP=["mit","in","und","der","die","das","an","auf","&","den","dem"];
+const compCost=c=>(c.i||[]).reduce((a,[i,n,o])=>a+(o||basic(i)?0:n/size(i)*price(i)),0);
+const compDeal=c=>(c.i||[]).some(([i])=>deal(i));
+const ALL=()=>[...R,...PR()];
+const isQuick=r=>r.min<=30;
+function tagOk(r,f){if(f==="alle")return true;if(f==="kann")return calc(r).miss.length===0;if(f==="deal")return calc(r).deal;if(f==="fav")return S.fav.includes(r.id);if(f==="schnell")return isQuick(r);if(f==="guenstig")return calc(r).per<=1.8;return r.t.includes(f)}
+function rRecipes(){
+  const mode=S.rmode||"rez";
+  document.getElementById("rCount").textContent=(R.length+PRESETS.length)+" fertige Gerichte · über 100.000 Baukasten-Kombis";
+  document.querySelectorAll("[data-seg]>button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.m===mode));
+  document.getElementById("mRez").hidden=mode!=="rez";document.getElementById("mBau").hidden=mode!=="bau";document.getElementById("mZut").hidden=mode!=="zut";
+  if(mode==="bau")return rBau();if(mode==="zut")return rZut();
+  document.getElementById("rf").innerHTML=TAGS.map(([k,l])=>'<button data-act="rf" data-f="'+k+'" aria-pressed="'+(rFilter===k)+'">'+l+'</button>').join("");
+  const q=document.getElementById("rq").value.trim().toLowerCase();
+  const words=q.split(/\s+/).filter(w=>w.length>1&&!STOP.includes(w));
+  const hay=r=>r.k||(r.k=(r.n+" "+r.ing.map(([i])=>nm(i)).join(" ")).toLowerCase());
+  let L=(rFilter==="fav"?S.fav.map(getR).filter(Boolean):ALL().filter(allowed)).filter(r=>tagOk(r,rFilter));
+  if(words.length)L=L.filter(r=>words.every(w=>hay(r).includes(w)));
+  const cs=new Map();const C=r=>{if(!cs.has(r.id))cs.set(r.id,calc(r));return cs.get(r.id)};
+  L.sort((a,b)=>C(a).miss.length-C(b).miss.length||(b.top?1:0)-(a.top?1:0));
+  const shown=L.slice(0,rLimit);
+  document.getElementById("rlist").innerHTML=shown.map(card).join("")+(L.length>rLimit?'<button data-ghost data-act="more">Mehr anzeigen ('+(L.length-rLimit)+' weitere)</button>':"")||(words.length?"":'<article><p>Nichts passendes. Probier einen anderen Filter.</p></article>');
+  let V=[];
+  if(words.length){const ids=new Set(L.map(r=>r.id));V=smartCombos().filter(r=>!ids.has(r.id)&&allowed(r)&&!r.bad.length&&words.every(w=>r.k.includes(w))).map(r=>({r,c:calc(r)})).sort((a,b)=>a.c.miss.length-b.c.miss.length||(b.c.deal-a.c.deal)||a.c.per-b.c.per).slice(0,10).map(x=>x.r)}
+  document.getElementById("rVar").innerHTML=V.length?'<h2>🧩 Weitere Varianten aus dem Baukasten</h2><div data-recipes>'+V.map(card).join("")+'</div>':(words.length&&!L.length?'<article><p>Nichts gefunden. Probier den 🧩 Baukasten oder ein anderes Wort.</p></article>':"");
+}
+let rLimit=30;
+const SFAM=[["top","👨‍🍳 Passt am besten"],["tomate","🍅 Tomatig"],["hell","🥛 Hell & cremig"],["braun","🟫 Braun & deftig"],["exo","🌏 Exotisch"],["kalt","🥣 Kalt & Dips"],["pur","🧈 Pur"]];
+const DFAM=[["top","👨‍🍳 Empfohlen"],["kart","🥔 Kartoffel"],["nudel","🍝 Nudeln"],["reis","🍚 Reis & Co."],["brot","🥖 Brot & Knödel"],["ohne","🚫 Ohne"]];
+const VFAM=[["top","👨‍🍳 Empfohlen"],["pfanne","🍳 Pfanne"],["kohl","🥬 Kohl"],["tk","❄️ TK"],["huelsen","🫘 Hülsenfrüchte"],["salat","🥗 Salat"]];
+function bkFix(){const B=S.bk;if(!B.a||!bf("main",B.m)){Object.assign(B,{a:"huhn",m:"hgeschn",s:"pilzrahm",sd:"reis",v:["paprika"]})}
+  if(!bf("sauce",B.s))B.s="rahm";if(!bf("side",B.sd))B.sd="reis";B.v=(B.v||[]).filter(x=>bf("veg",x));B.sf=B.sf||"top";B.df=B.df||"top";B.vf=B.vf||"top"}
+function bestFor(m){const p=PRESETS.find(x=>x.m===m.id&&okC(bf("sauce",combo(x.id).id.slice(2).split(".")[1])));if(p)return combo(p.id);
+  const s=BK.sauce.filter(okC).sort((a,b)=>sScore(m,b)-sScore(m,a))[0],d=BK.side.filter(okC).sort((a,b)=>sdScore(m,s,b)-sdScore(m,s,a))[0],v=BK.veg.filter(okC).sort((a,b)=>vScore(m,s,d,b)-vScore(m,s,d,a))[0];
+  return combo(cid(m.id,s.id,d.id,v&&vScore(m,s,d,v)>=1.5?[v.id]:[]))}
+function rBau(){
+  bkFix();const B=S.bk,M=bf("main",B.m),SA=bf("sauce",B.s),SD=bf("side",B.sd);
+  const r=combo(cid(B.m,B.s,B.sd,B.v)),c=calc(r);
+  const tile=(g,x,on,sc)=>'<button data-act="bk" data-g="'+g+'" data-id="'+x.id+'" aria-pressed="'+on+'"'+(sc<0&&!on?' data-state="meh"':'')+'>'+(sc>=3?'<u>👨‍🍳</u>':compDeal(x)?'<u>🏷️</u>':'')+'<b>'+x.e+'</b>'+esc(x.n)+'<i>'+(sc<0?"mutig":(()=>{const k=compCost(x);return k?"≈ "+eur(k):"–"})())+'</i></button>';
+  const chips=(act,list,sel)=>'<div data-chips>'+list.map(([k,l])=>'<button data-act="'+act+'" data-f="'+k+'" aria-pressed="'+(sel===k)+'">'+l+'</button>').join("")+'</div>';
+  const cls=PRESETS.filter(p=>bf("main",p.m).a===B.a).map(p=>combo(p.id)).filter(x=>allowed(x));
+  let h='';
+  if(cls.length)h+='<div data-group><h3>⭐ Klassiker zum Antippen</h3><div data-tiles data-h data-wide>'+cls.map(x=>'<button data-act="bkPreset" data-id="'+esc(x.id)+'"'+(x.id===r.id?' aria-pressed="true"':'')+'><b>'+dishSVG(x).replace("<svg ",'<svg width="64" height="64" ')+'</b>'+esc(x.n)+'</button>').join("")+'</div></div>';
+  h+='<div data-group><h3>1 · Fleisch, Fisch & Co.</h3>'+chips("bkArt",ARTS,B.a)+'<div data-tiles data-h>'+BK.main.filter(x=>x.a===B.a&&okC(x)).map(x=>tile("main",x,x.id===B.m,0)).join("")+'</div>';
+  const sug=bestFor(M);if(sug&&sug.id!==r.id)h+='<div data-tip><span>👨‍🍳 Dazu passt: <b>'+esc(sug.n)+'</b></span><button data-act="bkPreset" data-id="'+esc(sug.id)+'">Übernehmen</button></div>';
+  h+='</div>';
+  const sL=(B.sf==="top"?BK.sauce.filter(okC).filter(s=>sScore(M,s)>=1).sort((a,b)=>sScore(M,b)-sScore(M,a)).slice(0,10):BK.sauce.filter(s=>s.f===B.sf&&okC(s)).sort((a,b)=>sScore(M,b)-sScore(M,a)));
+  const topS=BK.sauce.filter(okC).filter(s=>sScore(M,s)>=3).slice(0,3).map(s=>s.n);
+  h+='<div data-group><h3>2 · Soße</h3>'+(topS.length?'<p data-muted>Zu '+esc(M.n)+' passt am besten: '+esc(topS.join(", "))+'</p>':'')+chips("bkSF",SFAM,B.sf)+'<div data-tiles data-h>'+sL.map(x=>tile("sauce",x,x.id===B.s,sScore(M,x))).join("")+'</div></div>';
+  const dL=(B.df==="top"?BK.side.filter(okC).filter(d=>sdScore(M,SA,d)>=1).sort((a,b)=>sdScore(M,SA,b)-sdScore(M,SA,a)).slice(0,10):BK.side.filter(d=>d.f===B.df&&okC(d)).sort((a,b)=>sdScore(M,SA,b)-sdScore(M,SA,a)));
+  h+='<div data-group><h3>3 · Beilage</h3>'+chips("bkDF",DFAM,B.df)+'<div data-tiles data-h>'+dL.map(x=>{const s=sdScore(M,SA,x);return tile("side",x,x.id===B.sd,s>=4?3:s)}).join("")+'</div></div>';
+  const vL=(B.vf==="top"?BK.veg.filter(okC).filter(v=>vScore(M,SA,SD,v)>=1).sort((a,b)=>vScore(M,SA,SD,b)-vScore(M,SA,SD,a)).slice(0,10):BK.veg.filter(v=>v.f===B.vf&&okC(v)).sort((a,b)=>vScore(M,SA,SD,b)-vScore(M,SA,SD,a)));
+  h+='<div data-group><h3>4 · Gemüse & Salat<small>bis zu 3</small></h3>'+chips("bkVF",VFAM,B.vf)+'<div data-tiles data-h>'+(vL.length?vL.map(x=>{const s=vScore(M,SA,SD,x);return tile("veg",x,B.v.includes(x.id),s>=2?3:s)}).join(""):'<p data-muted>Hier gibt es keine Empfehlung – schau in die anderen Kategorien.</p>')+'</div></div>';
+  h+='<article data-sticky><div data-row><b style="width:72px;flex:none">'+dishSVG(r).replace("<svg ",'<svg width="72" height="72" ')+'</b><div data-grow style="display:grid;gap:4px"><strong style="font-size:17px;line-height:1.2">'+esc(r.n)+'</strong><span data-muted>'+r.p+' Portionen · '+eur(c.per)+'/Portion · ⏱ '+r.min+' Min</span></div></div>'+
+   '<div data-row>'+(r.bad.length?'<span data-badge="warn">😄 mutige Kombi</span>':r.top?'<span data-badge="ok">👨‍🍳 Top-Kombi</span>':'<span data-badge="ok">👌 passt</span>')+status(c)+(c.deal?'<span data-badge="deal">🏷️ Angebot</span>':'')+'</div>'+
+   '<div data-row><button data-ghost data-act="bkRand" aria-label="Zufällige Kombi">🎲</button><button data-primary data-grow data-act="recipe" data-id="'+esc(r.id)+'">Ansehen &amp; kochen →</button></div></article>';
+  document.getElementById("mBau").innerHTML=h;
+}
+function rZut(){
+  const sel=S.zsel;
+  const g={};Object.keys(I).filter(id=>!basic(id)&&!S.prof.no.includes(id)).forEach(id=>(g[I[id][2]]=g[I[id][2]]||[]).push(id));
+  let res=[];
+  if(sel.length){
+    const pool=[...R.filter(allowed),...smartCombos().filter(r=>!r.bad.length&&allowed(r))];
+    res=pool.map(r=>{const ids=r.ing.map(x=>x[0]);const used=sel.filter(i=>ids.includes(i)).length;return {r,used}}).filter(x=>x.used>0)
+      .map(x=>Object.assign(x,{c:calc(x.r)})).sort((a,b)=>b.used-a.used||a.c.miss.length-b.c.miss.length||(b.r.top?1:0)-(a.r.top?1:0)||a.c.per-b.c.per);
+    const seen=new Set();res=res.filter(x=>{if(seen.has(x.r.n))return false;seen.add(x.r.n);return true}).slice(0,20);
+  }
+  document.getElementById("mZut").innerHTML='<p data-muted>Tipp an, was du verwenden willst – die App sucht Gerichte, die möglichst viel davon nutzen.</p>'+
+   '<div data-row><button data-ghost data-grow data-act="zFridge">🧊 Alles aus dem Kühlschrank</button><button data-ghost data-act="zClear">Leeren</button></div>'+
+   (sel.length?'<article><h3>'+sel.length+' ausgewählt: '+esc(sel.map(nm).join(", "))+'</h3><div data-recipes>'+res.map(x=>card(x.r).replace("<small>","<small>nutzt "+x.used+" von "+sel.length+" · ")).join("")+'</div></article>':'')+
+   Object.keys(GANG).filter(k=>g[k]).map(k=>'<div data-group><h3>'+GANG[k]+'</h3><div data-tiles>'+g[k].map(id=>'<button data-act="zTog" data-id="'+id+'" aria-pressed="'+sel.includes(id)+'">'+(deal(id)?'<u>🏷️</u>':'')+'<b>'+ic(id)+'</b>'+esc(nm(id))+'<i>'+(have(id)?"✓ "+fmtQ(id,qty(id)):eur(price(id)))+'</i></button>').join("")+'</div></div>').join("");
+}
+let cur=null,curPor=0;
+function recipeDlg(id,por){
+  const r=getR(id);if(!r)return;cur=r;curPor=por||r.p;
+  drawRecipe();const d=document.getElementById("recipe");if(!d.open)d.showModal();
+}
+function drawRecipe(){
+  const r=cur,c=calc(r,curPor),rt=S.rate[r.id]||0;
+  document.getElementById("recipeBody").innerHTML='<header><button data-act="close" aria-label="Zurück">←</button><h2></h2><button data-act="fav" aria-label="Favorit">'+(S.fav.includes(r.id)?"⭐":"☆")+'</button></header>'+
+  '<div data-hero><b>'+dishSVG(r)+'</b><div style="display:grid;gap:6px"><h1 style="font-size:26px">'+esc(r.n)+'</h1><span data-muted>⏱ '+r.min+' Min · '+eur(c.total)+' gesamt · '+eur(c.per)+'/Portion</span>'+status(c)+'</div></div>'+
+  '<div data-row><span data-grow><b>Portionen</b><br><span data-muted>reicht für ca. '+(()=>{const t=Math.max(1,Math.round(curPor/S.prof.ppd*10)/10);return String(t).replace(".",",")+(t===1?" Tag":" Tage")})()+'</span></span><div data-step><button data-act="por" data-d="-1" aria-label="Weniger">−</button><b>'+curPor+'</b><button data-act="por" data-d="1" aria-label="Mehr">＋</button></div></div>'+
+  '<ul data-ing>'+c.rows.map(x=>'<li><b>'+ic(x.id)+'</b><span>'+(x.b?"":'<b>'+fmtQ(x.id,x.need)+'</b> ')+esc(nm(x.id))+(x.o?" <small>optional</small>":"")+'<small>'+(x.b?(x.have?"Vorrat ✓":"Vorrat – fehlt"):x.have?"✓ da: "+fmtQ(x.id,x.q):(x.partial?"da: "+fmtQ(x.id,x.q)+" · ":"")+"kaufen: "+x.packs+"× "+esc(I[x.id][4]))+(x.deal?" · 🏷️ Angebot":"")+'</small></span><em>'+(x.have?'<span data-badge="ok">da</span>':eur(x.pr))+'</em></li>').join("")+'</ul>'+
+  (S.prof.knobi==="viel"&&r.ing.some(x=>x[0]==="knoblauch")?'<p data-muted>🧄 Dein Profil: Knoblauch ruhig doppelt nehmen.</p>':'')+
+  (c.miss.length?'<button data-act="addMissing">🛒 Fehlendes auf die Liste ('+eur(c.buy)+')</button>':'')+
+  '<button data-primary data-act="cook" style="min-height:56px;font-size:18px">👩‍🍳 Kochen starten</button>'+
+  '<p data-muted>💡 '+esc(r.tip)+(r.keep?' · Hält im Kühlschrank '+r.keep+' Tage.':'')+'</p>'+
+  '<div data-row><span data-muted>Bewertung</span><div data-stars>'+[1,2,3,4,5].map(i=>'<button data-act="rate" data-v="'+i+'" aria-label="'+i+' Sterne">'+(i<=rt?"★":"☆")+'</button>').join("")+'</div></div>';
+}
+function addToShop(id,n){const it=S.shop.items.find(x=>x.id===id);if(it)it.n+=n;else S.shop.items.push({id,n,done:false})}
+
+/* ---------- Koch-Modus ---------- */
+let ck={r:null,i:0,por:0},tm={end:0,h:0},wake=null,actx=null;
+function cook(r,por){ck={r,i:0,por:por||r.p};try{navigator.wakeLock&&navigator.wakeLock.request("screen").then(w=>wake=w).catch(()=>{})}catch(e){}
+  try{actx=actx||new (window.AudioContext||window.webkitAudioContext)()}catch(e){}
+  document.getElementById("recipe").close();drawCook();document.getElementById("cook").showModal()}
+function drawCook(){
+  const r=ck.r,n=r.st.length+2,i=ck.i;
+  const prog='<div data-progress>'+Array.from({length:n},(_,k)=>'<i'+(k<=i?" data-on":"")+'></i>').join("")+'</div>';
+  let body;
+  if(i===0){body='<div data-panes><div><small>Vorschau</small>'+dishSVG(r).replace("<svg ",'<svg width="96" height="96" ')+'<p>Erst alles schneiden, dann entspannt kochen.</p></div><div><small>Ziel</small><dl><dt>Portionen</dt><dd>'+ck.por+'</dd><dt>Dauer</dt><dd>ca. '+r.min+' Min</dd><dt>Topf</dt><dd>'+(r.need&&r.need.includes("ofen")?"Backblech":"großer Topf")+'</dd></dl></div></div><div data-say><h2 style="margin-bottom:10px">Schnippel-Übersicht</h2><ol>'+r.prep.map(p=>'<li>'+esc(p)+'</li>').join("")+'</ol></div>'}
+  else if(i<=r.st.length){const s=r.st[i-1];body='<div data-panes><div><small>So soll es danach aussehen</small><b>'+(s[4]||r.e)+'</b><p>'+esc(s[2])+'</p></div><div><small>Ziel</small><dl><dt>Hitze</dt><dd>'+esc(s[3]||"—")+'</dd><dt>Zeit</dt><dd>'+(s[1]?s[1]+" Min":"kurz")+'</dd></dl>'+(s[1]?'<div data-timer id="tmv">'+pad(s[1])+':00</div><button data-green data-act="timer" data-m="'+s[1]+'">⏲️ Timer starten</button>':'')+'</div></div><div data-say><p><b>Schritt '+i+' von '+r.st.length+'</b></p><p style="margin-top:8px">'+esc(s[0])+'</p></div>'}
+  else{body='<div data-panes><div><small>Geschafft</small>'+SCENE.done.replace("<svg ",'<svg width="96" height="96" ')+'<p>Guten Appetit!</p></div><div><small>Reste</small><label>Wie viele Portionen isst du jetzt?<input id="eatNow" type="number" min="0" value="'+Math.min(ck.por,S.prof.ppd)+'" inputmode="numeric"></label></div></div><label style="flex-direction:row;display:flex;gap:10px;align-items:center;color:var(--ink)"><input type="checkbox" id="useUp" checked style="width:24px;min-height:24px">Verbrauchte Zutaten aus dem Kühlschrank nehmen</label><button data-primary data-act="cookDone" style="min-height:56px">✓ Fertig &amp; speichern</button>'}
+  document.getElementById("cookBody").innerHTML='<header><button data-act="cookClose" aria-label="Schließen">✕</button><h2>'+r.e+' '+esc(r.n)+'</h2><button data-act="sos" aria-label="Hilfe">🆘</button></header>'+prog+body+
+  '<div id="sosBox"></div><div data-row><button data-ghost data-grow data-act="cprev"'+(i===0?" disabled":"")+'>← Zurück</button>'+(i<n-1?'<button data-primary data-grow data-act="cnext">Weiter →</button>':'')+'</div>';
+  if(tm.end&&tm.step===i)tick();
+}
+function tick(){const el=document.getElementById("tmv");const s=Math.max(0,Math.round((tm.end-Date.now())/1000));if(el)el.textContent=pad(Math.floor(s/60))+":"+pad(s%60);
+  if(s<=0&&tm.end){clearInterval(tm.h);tm.end=0;beep();toast("⏲️ Zeit ist um!")}}
+function beep(){try{navigator.vibrate&&navigator.vibrate([300,150,300])}catch(e){}try{if(!actx)return;for(let k=0;k<3;k++){const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=880;o.connect(g);g.connect(actx.destination);g.gain.value=.15;o.start(actx.currentTime+k*.4);o.stop(actx.currentTime+k*.4+.25)}}catch(e){}}
+
+/* ---------- Einkauf ---------- */
+const itPrice=x=>x.price!=null?x.price:price(x.id);
+function rShop(){
+  const it=S.shop.items;document.getElementById("sBud").value=S.shop.budget;document.getElementById("sPfand").value=S.shop.pfand||"";
+  const g={};it.forEach((x,i)=>{const k=I[x.id]?I[x.id][2]:7;(g[k]=g[k]||[]).push(i)});
+  const G=Object.assign({},GANG,{7:"🛍️ Sonstiges"});
+  document.getElementById("shop").innerHTML=it.length?Object.keys(G).filter(k=>g[k]).map(k=>'<h3 style="font-size:14px;color:var(--muted);margin:6px 2px">'+G[k]+'</h3><ul data-check>'+g[k].map(i=>{const x=it[i];
+    return '<li'+(x.done?" data-done":"")+'><button data-act="tick" data-i="'+i+'" aria-label="Abhaken">'+(x.done?"✓":"")+'</button><span>'+ic(x.id)+' '+(x.n>1?x.n+"× ":"")+esc(nm(x.id))+'<small>'+(I[x.id]?esc(I[x.id][4]):"")+(deal(x.id)?" · 🏷️ Angebot":"")+'</small></span><button data-price data-act="editPrice" data-i="'+i+'">'+eur(itPrice(x)*x.n)+'</button><button data-x data-act="rmShop" data-i="'+i+'" aria-label="Entfernen">✕</button></li>'}).join("")+'</ul>').join(""):'<article data-scene>'+SCENE.basket+'<p>Die Liste ist leer. Plane auf der Startseite ein Gericht oder füge Artikel hinzu.</p></article>';
+  const tot=it.reduce((a,x)=>a+itPrice(x)*x.n,0),cart=it.filter(x=>x.done).reduce((a,x)=>a+itPrice(x)*x.n,0);
+  const cash=(+S.shop.budget||0)+(+S.shop.pfand||0),rest=cash-cart;
+  document.getElementById("rest").textContent=eur(rest);document.getElementById("rest").style.color=rest<0?"var(--red)":"";
+  document.getElementById("cartInfo").innerHTML='Im Wagen: <b>'+eur(cart)+'</b><br>Ganze Liste: '+eur(tot)+(tot>cash?' <span data-badge="bad">über Budget</span>':'');
+  const m=document.getElementById("meter");m.firstChild.style.width=Math.min(100,cash?cart/cash*100:0)+"%";if(cart>cash)m.setAttribute("data-over","");else m.removeAttribute("data-over");
+  document.getElementById("wa").href="https://wa.me/?text="+encodeURIComponent(listText());
+}
+const listText=()=>"🛒 Einkaufsliste\n"+S.shop.items.filter(x=>!x.done).map(x=>"• "+(x.n>1?x.n+"× ":"")+nm(x.id)).join("\n");
+
+/* ---------- Angebote ---------- */
+function rDeals(){
+  const D2=S.deals.filter(d=>d.u>=td());
+  document.getElementById("dealNote").textContent=D2.length?"Gültig bis "+pd(D2[0].u).toLocaleDateString("de-DE",{weekday:"long",day:"numeric",month:"numeric"})+". Angebotspreise rechnen automatisch in Rezepte und Einkauf.":"Keine aktuellen Angebote. Trag welche ein oder schick Claude den neuen Prospekt.";
+  document.getElementById("deals").innerHTML=D2.map(d=>{const i=S.deals.indexOf(d);return '<li><b data-ico>'+ic(d.id)+'</b><div><b>'+esc(d.n)+'</b><br><span data-badge="deal">'+eur(d.p)+'</span></div><button data-act="dealShop" data-i="'+i+'" aria-label="Auf die Liste">🛒</button><button data-act="dealRm" data-i="'+i+'" aria-label="Löschen">✕</button></li>'}).join("");
+  document.getElementById("dealSel").innerHTML=Object.keys(I).filter(id=>!basic(id)).map(id=>'<option value="'+id+'">'+esc(nm(id))+'</option>').join("");
+  const f=document.getElementById("dealForm");if(!f.u.value)f.u.value=addD(td(),(6-new Date().getDay()+7)%7);
+}
+
+/* ---------- Mehr ---------- */
+function rMore(){
+  const P=S.prof;document.getElementById("ppd").value=P.ppd;document.getElementById("knobi").value=P.knobi;document.getElementById("ofen").value=P.ofen;document.getElementById("form").value=P.form;document.getElementById("theme").value=S.theme||"";
+  document.getElementById("dislikes").innerHTML=Object.keys(I).filter(id=>!basic(id)).map(id=>'<button data-act="dis" data-id="'+id+'" aria-pressed="'+P.no.includes(id)+'">'+ic(id)+' '+esc(nm(id))+'</button>').join("");
+  for(const k in TIPS)document.getElementById(k).innerHTML=TIPS[k].map(([a,b])=>'<div><dt>'+esc(a)+'</dt><dd>'+esc(b)+'</dd></div>').join("");
+  const mo=td().slice(0,7),H=S.hist;const buys=H.filter(h=>h.t==="buy"&&h.d.slice(0,7)===mo),cooks=H.filter(h=>h.t==="cook"&&h.d.slice(0,7)===mo);
+  const spent=buys.reduce((a,h)=>a+h.a,0),por=cooks.reduce((a,h)=>a+h.por,0),cc=cooks.reduce((a,h)=>a+h.a,0);
+  const weeks=[3,2,1,0].map(w=>{const s=addD(td(),-7*w-6),e=addD(td(),-7*w);return {l:w?"vor "+w+" W.":"diese W.",a:H.filter(h=>h.t==="buy"&&h.d>=s&&h.d<=e).reduce((a,h)=>a+h.a,0)}});const mx=Math.max(1,...weeks.map(w=>w.a));
+  document.getElementById("stats").innerHTML='<div data-row><div data-grow><p data-muted>Diesen Monat ausgegeben</p><p data-big>'+eur(spent)+'</p></div><div data-grow><p data-muted>Gekocht</p><p data-big>'+cooks.length+'×</p></div></div><p data-muted>'+(por?"Im Schnitt "+eur(cc/por)+" pro Portion.":"Koch was mit dem Koch-Modus, dann siehst du hier, was eine Portion kostet.")+'</p><div data-bars>'+weeks.map(w=>'<div><span data-muted>'+w.l+'</span><i style="width:'+Math.max(2,w.a/mx*100)+'%"></i><b>'+eur(w.a)+'</b></div>').join("")+'</div>';
+}
+
+/* ---------- Render ---------- */
+function render(v){({start:rStart,kuehlschrank:rFridge,rezepte:rRecipes,einkauf:rShop,angebote:rDeals,mehr:rMore})[v]();
+  const open=S.shop.items.filter(x=>!x.done).length,b=document.getElementById("navShop");b.hidden=!open;b.textContent=open;}
+function renderAll(){applyTheme();show(location.hash.slice(1)||"start")}
+const curView=()=>(document.querySelector("main>section[data-on]")||{}).id||"start";
+const applyTheme=()=>{if(S.theme)document.documentElement.setAttribute("data-theme",S.theme);else document.documentElement.removeAttribute("data-theme")};
+let undoS=null,toastT=0;
+function toast(msg,undo){const t=document.getElementById("toast");t.innerHTML='<span>'+esc(msg)+'</span>'+(undo?'<button data-act="undo">Rückgängig</button>':'');t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,4000)}
+const snap=()=>{undoS=JSON.stringify(S)};
+
+/* ---------- Klicks ---------- */
+document.addEventListener("click",e=>{
+  const b=e.target.closest("[data-act]");if(!b)return;const a=b.dataset.act,id=b.dataset.id,i=+b.dataset.i;
+  const dlg=b.closest("dialog");
+  switch(a){
+  case "go":if(b.dataset.f){rFilter=b.dataset.f;S.rmode="rez"}show(b.dataset.to);break;
+  case "close":dlg&&dlg.close();if(dlg&&dlg.id==="pick")render(curView());break;
+  case "plan":plan();break;
+  case "planAdd":{const r=getR(id),por=+b.dataset.por;snap();calc(r,por).miss.forEach(x=>addToShop(x.id,Math.max(1,x.packs)));S.shop.budget=+b.dataset.bud;S.plan.push({rid:id,por});save();toast("Fehlendes ist auf der Einkaufsliste",1);rStart();render(curView());break}
+  case "cookPlan":{const p=S.plan[i];const r=getR(p.rid);S.plan.splice(i,1);save();cook(r,p.por);break}
+  case "unplan":snap();S.plan.splice(i,1);save();rStart();toast("Plan entfernt",1);break;
+  case "eat":S.left[i].n--;if(S.left[i].n<=0)S.left.splice(i,1);save();rStart();toast("Guten Appetit!");break;
+  case "surprise":{const L=ALL().filter(allowed).map(r=>({r,c:calc(r)})).filter(x=>x.c.miss.length<=2);const P=L.length?L:ALL().map(r=>({r}));recipeDlg(P[Math.floor(Math.random()*P.length)].r.id);break}
+  case "pick":pick(b.dataset.mode);break;
+  case "pickT":if(pMode==="fridge"){if(S.fridge[id])delete S.fridge[id];else S.fridge[id]={d:td(),q:basic(id)?1:size(id)}}else addToShop(id,1);save();rPick();break;
+  case "addFree":{const v=document.getElementById("pFree").value.trim();if(!v)break;const k="x:"+v;if(pMode==="fridge")S.fridge[k]={d:td(),q:1};else S.shop.items.push({id:k,n:1,done:false,price:0});document.getElementById("pFree").value="";save();toast(v+" hinzugefügt");break}
+  case "item":itemDlg(id);break;
+  case "itSave":{const q=parseFloat(String(document.getElementById("itQty").value).replace(",","."));S.fridge[id]={d:document.getElementById("itDate").value||td(),q:isNaN(q)?qty(id):Math.max(0,q)};if(!basic(id)&&S.fridge[id].q<=0)delete S.fridge[id];save();dlg.close();rFridge();break}
+  case "itGone":snap();delete S.fridge[id];save();dlg.close();rFridge();toast(nm(id)+" ist raus",1);break;
+  case "itShop":addToShop(id,1);save();toast(nm(id)+" ist auf der Liste");render(curView());break;
+  case "rf":rFilter=b.dataset.f;rLimit=30;rRecipes();break;
+  case "rmode":S.rmode=b.dataset.m;save();rRecipes();break;
+  case "bk":{const g=b.dataset.g,B=S.bk;if(g==="veg"){const k=B.v.indexOf(id);if(k>=0)B.v.splice(k,1);else{B.v.push(id);if(B.v.length>3)B.v.shift()}}else{B[{main:"m",sauce:"s",side:"sd"}[g]]=id;if(g==="main"){B.sf="top";B.df="top";B.vf="top"}if(g==="sauce"){B.df="top";B.vf="top"}}save();bkKeep(rBau);break}
+  case "bkArt":{const B=S.bk;B.a=b.dataset.f;const f=BK.main.find(x=>x.a===B.a&&okC(x));if(f)B.m=f.id;B.sf="top";B.df="top";B.vf="top";save();bkKeep(rBau);break}
+  case "bkSF":S.bk.sf=b.dataset.f;save();bkKeep(rBau);break;
+  case "bkDF":S.bk.df=b.dataset.f;save();bkKeep(rBau);break;
+  case "bkVF":S.bk.vf=b.dataset.f;save();bkKeep(rBau);break;
+  case "bkPreset":{const[m,sa,sd,v]=id.slice(2).split(".");const M=bf("main",m);S.bk=Object.assign(S.bk,{a:M.a,m,s:sa,sd,v:v?v.split("+"):[],sf:"top",df:"top",vf:"top"});save();bkKeep(rBau);break}
+  case "bkRand":{const B=S.bk;const L=smartCombos().filter(r=>!r.bad.length&&allowed(r)&&bf("main",r.id.slice(2).split(".")[0]).a===B.a).map(r=>({r,w:Math.random()+(calc(r).deal?.4:0)+(r.preset?.3:0)}));L.sort((a,b)=>b.w-a.w);if(L[0]){const[m,sa,sd,v]=L[0].r.id.slice(2).split(".");Object.assign(B,{m,s:sa,sd,v:v?v.split("+"):[]})}save();bkKeep(rBau);break}
+  case "more":rLimit+=30;rRecipes();break;
+  case "zTog":{const k=S.zsel.indexOf(id);if(k>=0)S.zsel.splice(k,1);else S.zsel.push(id);save();const y=scrollY;rZut();scrollTo(0,y);break}
+  case "zFridge":S.zsel=Object.keys(S.fridge).filter(i=>I[i]&&!basic(i));save();rZut();break;
+  case "zClear":S.zsel=[];save();rZut();break;
+  case "recipe":{const o=document.getElementById("item");if(o.open)o.close();recipeDlg(id);break}
+  case "por":curPor=Math.max(1,Math.min(16,curPor+(+b.dataset.d)));drawRecipe();break;
+  case "fav":{const k=S.fav.indexOf(cur.id);if(k<0)S.fav.push(cur.id);else S.fav.splice(k,1);save();drawRecipe();break}
+  case "rate":S.rate[cur.id]=+b.dataset.v;save();drawRecipe();break;
+  case "addMissing":snap();calc(cur,curPor).miss.forEach(x=>addToShop(x.id,Math.max(1,x.packs)));save();toast("Auf der Einkaufsliste",1);render(curView());drawRecipe();break;
+  case "cook":cook(cur,curPor);break;
+  case "cnext":ck.i++;drawCook();document.getElementById("cook").scrollTop=0;break;
+  case "cprev":ck.i=Math.max(0,ck.i-1);drawCook();break;
+  case "cookClose":dlg.close();try{wake&&wake.release()}catch(e){}break;
+  case "sos":{const box=document.getElementById("sosBox");box.innerHTML=box.innerHTML?"":'<article><h3>🆘 Notfall-Hilfe</h3><dl style="margin:0;display:grid;gap:8px">'+TIPS.tSos.map(([x,y])=>'<div><dt style="font-weight:800">'+esc(x)+'</dt><dd style="margin:0" data-muted>'+esc(y)+'</dd></div>').join("")+'</dl></article>';break}
+  case "timer":{const m=+b.dataset.m;try{actx&&actx.resume()}catch(e){}clearInterval(tm.h);tm={end:Date.now()+m*60000,step:ck.i,h:setInterval(tick,1000)};tick();b.textContent="⏲️ läuft…";break}
+  case "cookDone":{const r=ck.r,eat=Math.max(0,+document.getElementById("eatNow").value||0),c=calc(r,ck.por);
+    if(document.getElementById("useUp").checked)c.rows.forEach(x=>{if(!x.b&&(!x.o||x.have))fUse(x.id,x.need)});
+    const rest=ck.por-eat;if(rest>0&&r.keep)S.left.push({rid:r.id,n:rest,until:addD(td(),r.keep)});
+    S.hist.push({t:"cook",d:td(),rid:r.id,a:c.total,por:ck.por});save();dlg.close();try{wake&&wake.release()}catch(e){}show("start");toast(rest>0?rest+" Portionen als Reste gespeichert":"Lass es dir schmecken!");break}
+  case "tick":S.shop.items[i].done=!S.shop.items[i].done;save();rShop();break;
+  case "rmShop":snap();S.shop.items.splice(i,1);save();rShop();toast("Entfernt",1);break;
+  case "editPrice":{const x=S.shop.items[i];const li=b.closest("li");b.outerHTML='<input type="number" step="0.01" inputmode="decimal" style="width:96px" data-pi="'+i+'" value="'+itPrice(x).toFixed(2)+'" aria-label="Preis pro Stück">';const inp=li.querySelector("[data-pi]");inp.focus();inp.select();break}
+  case "shopDone":{const done=S.shop.items.filter(x=>x.done);if(!done.length){toast("Erst abhaken, was im Wagen ist");break}snap();const sum=done.reduce((s,x)=>s+itPrice(x)*x.n,0);done.forEach(x=>{if(I[x.id])fAdd(x.id,x.n*size(x.id));else fAdd(x.id,x.n)});S.hist.push({t:"buy",d:td(),a:sum});S.shop.items=S.shop.items.filter(x=>!x.done);S.shop.pfand=0;save();rShop();toast(done.length+" Sachen sind jetzt im Kühlschrank",1);break}
+  case "copyList":try{navigator.clipboard.writeText(listText()).then(()=>toast("Liste kopiert"),()=>toast("Kopieren ging nicht"))}catch(err){toast("Kopieren ging nicht")}break;
+  case "clearShop":snap();S.shop.items=[];save();rShop();toast("Liste geleert",1);break;
+  case "dealShop":addToShop(S.deals[i].id,1);save();toast(S.deals[i].n+" ist auf der Liste");render(curView());break;
+  case "dealRm":snap();S.deals.splice(i,1);save();rDeals();toast("Angebot gelöscht",1);break;
+  case "dis":{const k=S.prof.no.indexOf(id);if(k<0)S.prof.no.push(id);else S.prof.no.splice(k,1);save();rMore();break}
+  case "backupCopy":try{navigator.clipboard.writeText(JSON.stringify(S)).then(()=>toast("Backup kopiert – irgendwo speichern"),()=>toast("Kopieren ging nicht"))}catch(err){toast("Kopieren ging nicht")}break;
+  case "restore":try{const o=JSON.parse(document.getElementById("restoreTxt").value);if(!o.fridge)throw 0;snap();S=o;for(const k in D)if(S[k]===undefined)S[k]=D[k];migrate();save();renderAll();toast("Backup geladen",1)}catch(err){toast("Das sieht nicht nach einem Backup aus")}break;
+  case "undo":if(undoS){S=JSON.parse(undoS);undoS=null;save();renderAll();document.querySelectorAll("dialog[open]").forEach(d=>{if(d.id==="recipe"&&cur)drawRecipe()});document.getElementById("toast").hidden=true}break;
+  }
+});
+document.addEventListener("change",e=>{const t=e.target;
+  if(t.dataset.pi!=null){const x=S.shop.items[+t.dataset.pi],v=Math.max(0,parseFloat(String(t.value).replace(",","."))||0);if(I[x.id]&&!deal(x.id))S.prices[x.id]=v;else x.price=v;save();rShop();toast("Preis gemerkt");return}
+  const P=S.prof;
+  if(t.id==="ppd")P.ppd=Math.max(1,+t.value||2);else if(t.id==="knobi")P.knobi=t.value;else if(t.id==="ofen")P.ofen=+t.value;else if(t.id==="form")P.form=+t.value;
+  else if(t.id==="theme"){S.theme=t.value;applyTheme()}else if(t.id==="sBud")S.shop.budget=+t.value||0;else if(t.id==="sPfand")S.shop.pfand=+t.value||0;else return;
+  save();if(t.id==="sBud"||t.id==="sPfand")rShop();
+});
+document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.dataset&&e.target.dataset.pi!=null)e.target.blur()});
+document.getElementById("rq").addEventListener("input",()=>{rLimit=30;rRecipes()});
+function bkKeep(fn){const x=scrollY;const sc=[...document.querySelectorAll("#mBau [data-h]")].map(e=>e.scrollLeft);fn();document.querySelectorAll("#mBau [data-h]").forEach((e,k)=>e.scrollLeft=sc[k]||0);scrollTo(0,x)}
+document.getElementById("pq").addEventListener("input",rPick);
+document.getElementById("pick").addEventListener("close",()=>render(curView()));
+document.getElementById("dealForm").addEventListener("submit",e=>{e.preventDefault();const f=e.target;S.deals.push({n:f.n.value.trim(),id:f.z.value,p:Math.max(0,parseFloat(f.p.value)||0),u:f.u.value});f.n.value="";f.p.value="";save();rDeals();toast("Angebot gespeichert")});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&tm.end)tick()});
+
+renderAll();
+}
+</script>
+</body>
+</html>
